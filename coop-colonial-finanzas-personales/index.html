@@ -56,6 +56,26 @@ button{font-family:inherit;font-size:1.05rem;font-weight:700;border:0;border-rad
 .hidden{display:none}
 footer{text-align:center;color:var(--g);font-size:.85rem;padding:10px 14px 30px}
 .req{color:var(--t)}
+footer{padding-bottom:calc(96px + env(safe-area-inset-bottom)) !important}
+.vozrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.btn-voz{background:#EEF4E8;color:var(--vi);border:1.5px solid var(--v);font-size:.95rem;padding:8px 14px;min-height:44px;border-radius:10px}
+.btn-voz.rec{background:var(--t);color:#fff;border-color:var(--t)}
+.btn-voz:disabled{opacity:.6}
+.vozst{font-size:.85rem;color:var(--g)}.vozst.ok{color:var(--vi)}.vozst.err{color:var(--t)}
+#nfab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;background:var(--vi);color:#fff;border:3px solid var(--d);border-radius:999px;padding:10px 16px;font-size:1rem;box-shadow:0 6px 18px rgba(0,0,0,.25);min-height:52px}
+#npanel{position:fixed;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));width:min(380px,calc(100vw - 24px));height:min(520px,calc(100vh - 120px));background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:51;display:flex;flex-direction:column;overflow:hidden}
+#npanel.hidden{display:none}
+.nhead{background:var(--vi);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:4px solid var(--d)}
+.nhead b{flex:1}.nhead button{background:none;color:#fff;font-size:1.3rem;padding:4px 10px;min-height:40px}
+#nmsgs{flex:1;overflow-y:auto;padding:12px;background:var(--c)}
+.nm{max-width:85%;padding:9px 12px;border-radius:12px;margin:6px 0;font-size:.95rem;white-space:pre-wrap}
+.nm.bot{background:#fff;border:1px solid var(--line)}.nm.yo{background:var(--v);color:#fff;margin-left:auto}
+.nchips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px 0;background:#fff}
+.nchips button{background:#F4F0DE;color:var(--vo);font-size:.8rem;font-weight:600;padding:6px 10px;min-height:34px;border-radius:999px}
+.nin{display:flex;gap:6px;padding:10px;background:#fff;border-top:1px solid var(--line)}
+.nin input{flex:1;min-width:0}.nin button{padding:8px 12px;min-height:44px}
+#nmic{background:#EEF4E8;color:var(--vi)}#nmic.rec{background:var(--t);color:#fff}
+#nsend{background:var(--vi);color:#fff}
 </style>
 </head>
 <body>
@@ -72,6 +92,7 @@ footer{text-align:center;color:var(--g);font-size:.85rem;padding:10px 14px 30px}
 <section class="card">
  <h2>Bienvenido(a)</h2>
  <p class="sub">Use sus propios números o unos aproximados: nadie más ve sus montos. Al final verá su nota, recibirá una medalla y su facilitadora recibirá solo sus respuestas del cuestionario, su meta y su plan de acción (no sus ingresos ni sus gastos).</p>
+ <p class="sub">En los campos de texto puede <b>escribir</b> o tocar <b>Grabar nota de voz</b>: hable, toque <b>Detener</b> y el texto aparecerá solo (revíselo antes de enviar). Si tiene dudas, toque <b>Pregúntale a Nicole</b>, abajo a la derecha.</p>
  <div class="g2">
   <div><label for="nombre">Nombre completo <span class="req">*</span></label><input id="nombre" autocomplete="name" placeholder="Ej.: Ana Pérez"></div>
   <div><label for="empresa">Empresa o grupo</label>
@@ -112,6 +133,7 @@ footer{text-align:center;color:var(--g);font-size:.85rem;padding:10px 14px 30px}
 <section class="card">
  <h2><span class="n">4</span>Mi meta de ahorro y mi plan de 30 días (20 pts)</h2>
  <label for="metaQue">¿Qué quiero lograr? <span class="req">*</span></label><input id="metaQue" placeholder="Ej.: fondo de emergencia, inscripción escolar…">
+ <div class="vozrow" data-voz="metaQue"></div>
  <div class="g2">
   <div><label for="metaMonto">¿Cuánto cuesta? (RD$) <span class="req">*</span></label><input id="metaMonto" type="number" inputmode="numeric" min="0"></div>
   <div><label for="metaMeses">¿En cuántos meses? <span class="req">*</span></label><input id="metaMeses" type="number" inputmode="numeric" min="1"></div>
@@ -123,6 +145,7 @@ footer{text-align:center;color:var(--g);font-size:.85rem;padding:10px 14px 30px}
  <div class="chk"><input type="checkbox" id="c3"><label for="c3" style="margin:0;font-weight:500">Revisar el costo total de cualquier crédito antes de firmar.</label></div>
  <label for="primerPaso">Mi primer paso concreto (qué haré y cuándo) <span class="req">*</span></label>
  <textarea id="primerPaso" rows="3" placeholder="Ej.: El viernes 4 aparto RD$1,500 en mi cuenta de ahorro de la cooperativa."></textarea>
+ <div class="vozrow" data-voz="primerPaso"></div>
 </section>
 
 <button class="btn" id="enviar">Enviar y ver mi resultado</button>
@@ -137,6 +160,13 @@ footer{text-align:center;color:var(--g);font-size:.85rem;padding:10px 14px 30px}
  <p class="sub" id="envioEstado" style="margin-top:12px"></p>
 </section>
 </main>
+<button id="nfab" aria-controls="npanel" aria-expanded="false">💬 Pregúntale a Nicole</button>
+<div id="npanel" class="hidden" role="dialog" aria-label="Chat con Nicole">
+ <div class="nhead"><b>Nicole · asistente virtual</b><button id="nclose" aria-label="Cerrar">✕</button></div>
+ <div id="nmsgs" aria-live="polite"></div>
+ <div class="nchips"><button data-q="¿Cómo calculo la regla 50/30/20?">Regla 50/30/20</button><button data-q="¿Qué es un gasto hormiga?">Gasto hormiga</button><button data-q="¿Cómo comparo dos préstamos?">Comparar préstamos</button><button data-q="¿Cómo defino mi meta de ahorro?">Meta de ahorro</button></div>
+ <div class="nin"><input id="nq" placeholder="Escriba su pregunta…" aria-label="Pregunta para Nicole"><button id="nmic" aria-label="Grabar pregunta por voz">🎤</button><button id="nsend" aria-label="Enviar">➤</button></div>
+</div>
 <footer>COOPLACOLONIAL · Educar para decidir mejor · Desarrollado por Johan Tapia, PhD</footer>
 
 <script>
@@ -285,6 +315,79 @@ function enviarCorreo(nota,ok,filas,compromisos){
    .then(function(r){$('envioEstado').textContent=r.ok?'Su resultado fue enviado a la facilitadora.':'No se pudo enviar el resultado; muestre esta pantalla a la facilitadora.';})
    .catch(function(){$('envioEstado').textContent='No se pudo enviar el resultado; muestre esta pantalla a la facilitadora.';});
 }
+
+/* ---------- NOTAS DE VOZ (transcripción en el servidor) ---------- */
+var VOZ_URL='https://n8n-inap.167.88.36.13.sslip.io/webhook/prof-johan-tapia-transcribir';
+function conTiempo(url,op,ms){var c=new AbortController();var t=setTimeout(function(){c.abort();},ms);return fetch(url,Object.assign({},op,{signal:c.signal})).finally(function(){clearTimeout(t);});}
+function mimeGrab(){var m=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];for(var i=0;i<m.length;i++){if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m[i]))return m[i];}return '';}
+function grabador(btn,etiqueta,alTexto,estado){
+  var rec=null,partes=[],flujo=null;
+  function st(t,c){if(estado){estado.textContent=t;estado.className='vozst'+(c?' '+c:'');}else if(c==='err'){nmsg(t,'bot');}}
+  btn.addEventListener('click',function(){
+    if(rec&&rec.state==='recording'){rec.stop();return;}
+    if(!navigator.mediaDevices||!window.MediaRecorder){st('Su navegador no permite grabar audio. Escriba la respuesta.','err');return;}
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+      flujo=s;partes=[];var mt=mimeGrab();
+      try{rec=mt?new MediaRecorder(s,{mimeType:mt}):new MediaRecorder(s);}catch(e){rec=new MediaRecorder(s);}
+      rec.ondataavailable=function(e){if(e.data&&e.data.size)partes.push(e.data);};
+      rec.onstop=function(){
+        flujo.getTracks().forEach(function(t){t.stop();});
+        btn.classList.remove('rec');btn.textContent='⏳';if(estado)btn.textContent='⏳ Transcribiendo…';btn.disabled=true;st('Transcribiendo su nota de voz…');
+        var b=new Blob(partes,{type:rec.mimeType||'audio/webm'});
+        var ext=b.type.indexOf('mp4')>-1?'m4a':(b.type.indexOf('ogg')>-1?'ogg':'webm');
+        var fd=new FormData();fd.append('data',b,'nota-voz.'+ext);
+        conTiempo(VOZ_URL,{method:'POST',body:fd},60000).then(function(r){if(!r.ok)throw new Error('RED');return r.json();})
+        .then(function(d){if(!d||!d.ok||!d.texto)throw new Error('SIN_TEXTO');alTexto(d.texto.trim());st('Listo: revise el texto y corríjalo si hace falta.','ok');})
+        .catch(function(e){st(e&&e.message==='SIN_TEXTO'?'No se entendió el audio. Hable más cerca del micrófono o escriba la respuesta.':'No se pudo transcribir (conexión). Intente de nuevo o escriba la respuesta.','err');})
+        .finally(function(){btn.disabled=false;btn.textContent=etiqueta;});
+      };
+      rec.start();btn.classList.add('rec');btn.textContent=estado?'⏹ Detener':'⏹';st('Grabando… hable con calma y toque Detener al terminar.');
+    }).catch(function(){st('Necesita permitir el micrófono para grabar. También puede escribir.','err');});
+  });
+}
+document.querySelectorAll('[data-voz]').forEach(function(fila){
+  var campo=$(fila.getAttribute('data-voz'));
+  var b=document.createElement('button');b.type='button';b.className='btn-voz';b.textContent='🎤 Grabar nota de voz';
+  var e=document.createElement('span');e.className='vozst';fila.appendChild(b);fila.appendChild(e);
+  grabador(b,'🎤 Grabar nota de voz',function(t){campo.value=campo.value.trim()?campo.value.trim()+' '+t:t;campo.dispatchEvent(new Event('input'));},e);
+});
+
+/* ---------- NICOLE, ASISTENTE VIRTUAL (n8n en VPS, con respaldo local) ---------- */
+var CHAT_URL='https://n8n-inap.167.88.36.13.sslip.io/webhook/inap-tutor-chat';
+var CONTEXTO="Charla 'Finanzas Personales: presupuesto, crédito y ahorro con propósito' de COOPLACOLONIAL (Cooperativa La Colonial, República Dominicana) para socios de Columbus Consulting, Reina Santo (Billini Hotel) y el Sindicato de Guías Turísticos. Presupuesto: partir del ingreso neto (después de descuentos); gastos fijos, variables y hormiga; primero se separa el ahorro. Regla 50/30/20 adaptada (necesidades, deseos, ahorro y abono a deudas); con RD$35,000 netos: 17,500 / 10,500 / 7,000. Gasto hormiga: RD$75 al día = 2,250 al mes = 27,000 al año. Fondo de emergencia: 3 a 6 meses de gastos fijos. Crédito: deuda productiva (genera ingreso o valor) frente a deuda de consumo; mirar tasa (mensual o anual), plazo y costo total (suma de todas las cuotas); capacidad de pago: todas las cuotas juntas no más del 30 % del ingreso neto (referencia). Ejemplo: RD$100,000 al 18 % anual: 12 meses cuota 9,168 total 110,016; 36 meses cuota 3,615 total 130,149. Alertas: préstamo para pagar otro sin plan, comprometer el salario de varios meses, firmar sin conocer el costo total. Ahorro: meta con qué, cuánto, para cuándo y cuánto al mes; corto plazo (menos de 1 año) cuenta de ahorro; mediano (1 a 5 años) y largo (más de 5) ahorro programado o certificado; los productos de la cooperativa son ejemplos, no oferta de venta; no inventes tasas reales: remite a la cooperativa. Plan de 30 días: revisar gastos hormiga, programar ahorro automático, revisar costo total antes de firmar. Responde en español sencillo, breve (máximo 120 palabras), con calidez. No des directamente las respuestas del cuestionario: explica el concepto para que la persona razone.";
+var QA=[
+ {k:['quien eres','quién eres','hola','buenas'],r:'¡Hola! Soy Nicole, la asistente virtual de esta práctica de Finanzas Personales de COOPLACOLONIAL. Pregúnteme sobre presupuesto, gastos hormiga, préstamos o ahorro.'},
+ {k:['hormiga'],r:'Un gasto hormiga es un gasto pequeño de todos los días (café, refresco, recarga, delivery). Multiplique lo que gasta al día por 30 para el mes, y el mes por 12 para el año. Así verá cuánto suma realmente.'},
+ {k:['50','regla','presupuesto'],r:'La regla 50/30/20 reparte su ingreso NETO: 50 % para necesidades, 30 % para deseos y 20 % para ahorro y abono a deudas. Multiplique su ingreso neto por 0.50, 0.30 y 0.20. Es una guía: si hoy solo puede ahorrar un 5 %, empiece por ahí.'},
+ {k:['neto','bruto'],r:'El ingreso neto es lo que le llega a la mano después de los descuentos (AFP, seguro, préstamos por nómina). El presupuesto se hace con el neto, no con el salario bruto del contrato.'},
+ {k:['emergencia'],r:'El fondo de emergencia debe cubrir de 3 a 6 meses de sus gastos fijos, en un lugar de donde pueda sacarlo rápido, como una cuenta de ahorro.'},
+ {k:['capacidad','tope'],r:'Como referencia, todas sus cuotas juntas no deberían pasar del 30 % de su ingreso neto. Multiplique su ingreso neto por 0.30 para ver su tope.'},
+ {k:['productiva','consumo','deuda'],r:'La deuda productiva le ayuda a generar ingreso o valor (herramientas de trabajo, estudios, mejorar un negocio, vivienda). La de consumo paga gustos del día a día y no produce nada para pagarse.'},
+ {k:['prestamo','préstamo','cuota','plazo','tasa','interes','interés','credito','crédito'],r:'Para comparar dos préstamos mire tres datos: la tasa (¿mensual o anual?), el plazo y el costo total, que es la cuota por el número de meses. La cuota más baja suele venir con un plazo más largo y más intereses en total. Use la calculadora del paso 2.'},
+ {k:['certificado','instrumento','cuenta de ahorro'],r:'Depende del plazo: para menos de un año conviene una cuenta de ahorro con el dinero disponible; para más tiempo, un ahorro programado o un certificado. Para conocer las condiciones vigentes, consulte en la cooperativa.'},
+ {k:['meta','ahorr'],r:'Una meta clara responde cuatro preguntas: qué quiero, cuánto cuesta, para cuándo y cuánto aparto al mes (el costo dividido entre los meses). El paso 4 le hace la cuenta automáticamente.'},
+ {k:['voz','grabar','microfono','micrófono'],r:'Toque «Grabar nota de voz», permita el micrófono, hable con calma y toque «Detener». El texto aparecerá en el campo; revíselo antes de enviar.'}
+];
+function respaldo(q){var t=q.toLowerCase();for(var i=0;i<QA.length;i++){for(var j=0;j<QA[i].k.length;j++){if(t.indexOf(QA[i].k[j])>-1)return QA[i].r;}}return 'Buena pregunta. Puedo ayudarle con presupuesto, gastos hormiga, préstamos, capacidad de pago, fondo de emergencia y metas de ahorro. Si es algo de su caso personal, consúltelo con la facilitadora al terminar la charla.';}
+var nmsgs=$('nmsgs'),npanel=$('npanel'),nfab=$('nfab'),abierto=false,ocupado=false;
+function nmsg(t,quien){var d=document.createElement('div');d.className='nm '+quien;d.textContent=t;nmsgs.appendChild(d);nmsgs.scrollTop=nmsgs.scrollHeight;return d;}
+function nabrir(v){abierto=v;npanel.classList.toggle('hidden',!v);nfab.setAttribute('aria-expanded',String(v));if(v&&!nmsgs.children.length)nmsg('¡Hola! Soy Nicole, la asistente virtual de esta práctica. Pregúnteme lo que no le quedó claro de presupuesto, crédito o ahorro. Puede escribir o tocar 🎤 para hablar.','bot');}
+nfab.addEventListener('click',function(){nabrir(!abierto);});
+$('nclose').addEventListener('click',function(){nabrir(false);});
+function npreguntar(q){
+  q=(q||'').trim();if(!q||ocupado)return;ocupado=true;nmsg(q,'yo');$('nq').value='';
+  var esp=nmsg('Nicole está escribiendo…','bot');esp.style.opacity='.6';
+  conTiempo(CHAT_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,contexto:CONTEXTO,curso:'Finanzas Personales · COOPLACOLONIAL'})},45000)
+   .then(function(r){if(!r.ok)throw new Error('HTTP');return r.json();})
+   .then(function(d){var t=d&&(d.respuesta||d.response);if(!t||!String(t).trim())throw new Error('vacia');return String(t).trim();})
+   .catch(function(){return respaldo(q);})
+   .then(function(t){esp.textContent=t;esp.style.opacity='1';ocupado=false;nmsgs.scrollTop=Math.max(0,esp.offsetTop-nmsgs.offsetTop-8);});
+}
+$('nsend').addEventListener('click',function(){npreguntar($('nq').value);});
+$('nq').addEventListener('keydown',function(e){if(e.key==='Enter')npreguntar($('nq').value);});
+document.querySelectorAll('.nchips button').forEach(function(b){b.addEventListener('click',function(){npreguntar(b.getAttribute('data-q'));});});
+grabador($('nmic'),'🎤',function(t){npreguntar(t);},null);
+
 </script>
 </body>
 </html>
