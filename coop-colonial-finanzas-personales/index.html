@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Práctica: Finanzas Personales · COOPLACOLONIAL</title>
+<link rel="icon" href="logo.png">
+<style>
+*{box-sizing:border-box}
+:root{--v:#426131;--vi:#1E6B45;--vo:#2A3F20;--d:#ECDB81;--do:#C9A93B;--c:#F7F4E6;--t:#B5502F;--g:#5B6157;--line:#E2DCC2}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--c);color:var(--vo);line-height:1.5;font-size:17px}
+header{background:var(--vi);color:#fff;padding:18px 16px 22px;border-bottom:6px solid var(--d)}
+.hin{max-width:860px;margin:0 auto;display:flex;gap:14px;align-items:center}
+header img{width:58px;height:52px;object-fit:contain;background:#fff;border-radius:50%;padding:4px;flex:none}
+header h1{margin:0;font-size:1.45rem;line-height:1.2}
+header p{margin:4px 0 0;color:var(--d);font-weight:600;font-size:.95rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:1px 9px;font-size:.76rem}
+main{max-width:860px;margin:0 auto;padding:16px 14px calc(40px + env(safe-area-inset-bottom))}
+.card{background:#fff;border-radius:16px;box-shadow:0 3px 12px rgba(42,63,32,.10);padding:18px 18px 20px;margin:16px 0}
+.card h2{margin:0 0 4px;color:var(--vi);font-size:1.25rem;display:flex;gap:10px;align-items:center}
+.n{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--v);color:#fff;font-weight:800;flex:none}
+.sub{color:var(--g);margin:0 0 12px;font-size:.95rem}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:.95rem}
+input,select,textarea{width:100%;font-size:1rem;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#FFFDF6;color:var(--vo);font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--v);box-shadow:0 0 0 3px rgba(66,97,49,.15)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+@media(max-width:560px){.g2,.g3{grid-template-columns:1fr}}
+.out{background:#EEF4E8;border-left:6px solid var(--v);border-radius:10px;padding:12px 14px;margin-top:14px;font-size:.97rem}
+.out.warn{background:#FBEDE7;border-left-color:var(--t)}
+.bar{display:flex;height:46px;border-radius:10px;overflow:hidden;margin:8px 0;font-weight:700;color:#fff;font-size:.85rem}
+.bar div{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 4px}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.95rem}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{background:var(--vi);color:#fff}
+.q{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+.q p{margin:0 0 8px;font-weight:600}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:9px;cursor:pointer;margin:4px 0;border:1px solid transparent;min-height:44px}
+.opt:hover{background:#F4F0DE}
+.opt input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--v)}
+.opt.ok{background:#E3F0DA;border-color:var(--v)}
+.opt.bad{background:#FBE3DA;border-color:var(--t)}
+.fb{font-size:.9rem;margin-top:6px;color:var(--g)}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-weight:500}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--v);margin-top:2px}
+button{font-family:inherit;font-size:1.05rem;font-weight:700;border:0;border-radius:12px;padding:14px 18px;cursor:pointer;min-height:48px}
+.btn{background:var(--vi);color:#fff;width:100%}
+.btn:hover{background:var(--vo)}
+.btn2{background:var(--d);color:var(--vo)}
+.res{text-align:center}
+.score{font-size:3.4rem;font-weight:900;color:var(--vi);line-height:1}
+#medal{max-width:100%;border-radius:14px;margin-top:12px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.hidden{display:none}
+footer{text-align:center;color:var(--g);font-size:.85rem;padding:10px 14px 30px}
+.req{color:var(--t)}
+</style>
+</head>
+<body>
+<header><div class="hin">
+ <img src="logo.png" alt="Logo COOPLACOLONIAL">
+ <div>
+  <h1>Práctica: Finanzas Personales</h1>
+  <p>Presupuesto, crédito y ahorro con propósito</p>
+  <div class="chips"><span class="chip">COOPLACOLONIAL · Educación para Socios 2026</span><span class="chip">15 a 20 min · 100 pts</span></div>
+ </div>
+</div></header>
+
+<main>
+<section class="card">
+ <h2>Bienvenido(a)</h2>
+ <p class="sub">Use sus propios números o unos aproximados: nadie más ve sus montos. Al final verá su nota, recibirá una medalla y su facilitadora recibirá solo sus respuestas del cuestionario, su meta y su plan de acción (no sus ingresos ni sus gastos).</p>
+ <div class="g2">
+  <div><label for="nombre">Nombre completo <span class="req">*</span></label><input id="nombre" autocomplete="name" placeholder="Ej.: Ana Pérez"></div>
+  <div><label for="empresa">Empresa o grupo</label>
+   <select id="empresa"><option value="">Seleccione…</option><option>Columbus Consulting &amp; Management SRL</option><option>Reina Santo SRL (Billini Hotel)</option><option>Sindicato de Guías Turísticos</option><option>Otro</option></select></div>
+ </div>
+</section>
+
+<section class="card">
+ <h2><span class="n">1</span>Mi presupuesto mensual</h2>
+ <p class="sub">Parta del ingreso <b>neto</b>: lo que le llega después de descuentos.</p>
+ <label for="ingreso">Ingreso neto mensual (RD$)</label><input id="ingreso" type="number" inputmode="numeric" min="0" placeholder="Ej.: 35000">
+ <div class="g3">
+  <div><label for="fijos">Gastos fijos (RD$)</label><input id="fijos" type="number" inputmode="numeric" min="0" placeholder="Alquiler, luz, transporte…"></div>
+  <div><label for="variables">Gastos variables (RD$)</label><input id="variables" type="number" inputmode="numeric" min="0" placeholder="Salidas, ropa…"></div>
+  <div><label for="hormiga">Gasto hormiga al día (RD$)</label><input id="hormiga" type="number" inputmode="numeric" min="0" placeholder="Café, recargas…"></div>
+ </div>
+ <div id="outPres" class="out hidden"></div>
+</section>
+
+<section class="card">
+ <h2><span class="n">2</span>Comparo dos préstamos</h2>
+ <p class="sub">Mismo monto y tasa, distinto plazo. Mire el <b>costo total</b>, no solo la cuota.</p>
+ <div class="g2">
+  <div><label for="monto">Monto del préstamo (RD$)</label><input id="monto" type="number" inputmode="numeric" value="100000"></div>
+  <div><label for="tasa">Tasa anual de ejemplo (%)</label><input id="tasa" type="number" inputmode="decimal" step="0.1" value="18"></div>
+  <div><label for="plazoA">Plazo A (meses)</label><input id="plazoA" type="number" inputmode="numeric" value="12"></div>
+  <div><label for="plazoB">Plazo B (meses)</label><input id="plazoB" type="number" inputmode="numeric" value="36"></div>
+ </div>
+ <div id="outPrest" class="out"></div>
+</section>
+
+<section class="card">
+ <h2><span class="n">3</span>Cuestionario (80 pts)</h2>
+ <p class="sub">Diez preguntas de lo visto en la charla. Cada una vale 8 puntos.</p>
+ <div id="quiz"></div>
+</section>
+
+<section class="card">
+ <h2><span class="n">4</span>Mi meta de ahorro y mi plan de 30 días (20 pts)</h2>
+ <label for="metaQue">¿Qué quiero lograr? <span class="req">*</span></label><input id="metaQue" placeholder="Ej.: fondo de emergencia, inscripción escolar…">
+ <div class="g2">
+  <div><label for="metaMonto">¿Cuánto cuesta? (RD$) <span class="req">*</span></label><input id="metaMonto" type="number" inputmode="numeric" min="0"></div>
+  <div><label for="metaMeses">¿En cuántos meses? <span class="req">*</span></label><input id="metaMeses" type="number" inputmode="numeric" min="1"></div>
+ </div>
+ <div id="outMeta" class="out hidden"></div>
+ <label style="margin-top:16px">Mi compromiso para los próximos 30 días <span class="req">*</span></label>
+ <div class="chk"><input type="checkbox" id="c1"><label for="c1" style="margin:0;font-weight:500">Revisar y anotar mis gastos hormiga de la próxima semana.</label></div>
+ <div class="chk"><input type="checkbox" id="c2"><label for="c2" style="margin:0;font-weight:500">Programar un ahorro automático el día que cobro.</label></div>
+ <div class="chk"><input type="checkbox" id="c3"><label for="c3" style="margin:0;font-weight:500">Revisar el costo total de cualquier crédito antes de firmar.</label></div>
+ <label for="primerPaso">Mi primer paso concreto (qué haré y cuándo) <span class="req">*</span></label>
+ <textarea id="primerPaso" rows="3" placeholder="Ej.: El viernes 4 aparto RD$1,500 en mi cuenta de ahorro de la cooperativa."></textarea>
+</section>
+
+<button class="btn" id="enviar">Enviar y ver mi resultado</button>
+<p id="aviso" class="out warn hidden" role="alert"></p>
+
+<section class="card res hidden" id="resultado">
+ <h2 style="justify-content:center">Mi resultado</h2>
+ <div class="score" id="nota">0</div><div class="sub">de 100 puntos</div>
+ <p id="mensaje"></p>
+ <canvas id="medal" width="600" height="680"></canvas>
+ <div class="row"><button class="btn2" id="descargar">Descargar medalla</button><button class="btn2" id="compartir">Compartir</button></div>
+ <p class="sub" id="envioEstado" style="margin-top:12px"></p>
+</section>
+</main>
+<footer>COOPLACOLONIAL · Educar para decidir mejor · Desarrollado por Johan Tapia, PhD</footer>
+
+<script>
+var CORREO_FACILITADORA = 'nicolemorillo2010@hotmail.com';
+var WEBHOOK = 'https://n8n-inap.167.88.36.13.sslip.io/webhook/enviar-correo';
+function $(id){return document.getElementById(id);}
+function num(id){var v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:0;}
+function rd(x){return 'RD$'+Math.round(x).toLocaleString('en-US');}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+/* Paso 1: presupuesto */
+function presupuesto(){
+  var i=num('ingreso'),f=num('fijos'),v=num('variables'),h=num('hormiga'),o=$('outPres');
+  if(!i){o.classList.add('hidden');return;}
+  var hm=h*30,gastos=f+v+hm,queda=i-gastos;
+  var html='<b>Guía 50/30/20 para '+rd(i)+':</b>'+
+   '<div class="bar"><div style="width:50%;background:#1E6B45">50 % · '+rd(i*.5)+'</div><div style="width:30%;background:#426131">30 % · '+rd(i*.3)+'</div><div style="width:20%;background:#C9A93B">20 % · '+rd(i*.2)+'</div></div>'+
+   'Necesidades '+rd(i*.5)+' · Deseos '+rd(i*.3)+' · Ahorro '+rd(i*.2)+'.<br>';
+  if(h) html+='Su gasto hormiga suma <b>'+rd(hm)+' al mes</b> y <b>'+rd(hm*12)+' al año</b>.<br>';
+  if(f) html+='Fondo de emergencia sugerido (3 a 6 meses de gastos fijos): <b>'+rd(f*3)+' a '+rd(f*6)+'</b>.<br>';
+  if(f||v||h) html+=(queda>=0?'Después de sus gastos le quedan <b>'+rd(queda)+'</b> ('+Math.round(queda/i*100)+' % del ingreso). Sepárelo primero como ahorro.':'<b>Sus gastos superan su ingreso en '+rd(-queda)+'.</b> Revise primero los gastos hormiga y los variables.');
+  o.innerHTML=html;o.classList.remove('hidden');o.classList.toggle('warn',queda<0&&(f||v||h));
+}
+['ingreso','fijos','variables','hormiga'].forEach(function(id){$(id).addEventListener('input',presupuesto);});
+
+/* Paso 2: préstamos */
+function cuota(P,a,n){var r=a/1200;return r?P*r/(1-Math.pow(1+r,-n)):P/n;}
+function prestamos(){
+  var P=num('monto'),a=num('tasa'),A=Math.max(1,num('plazoA')),B=Math.max(1,num('plazoB'));
+  var qa=cuota(P,a,A),qb=cuota(P,a,B),ta=qa*A,tb=qb*B;
+  var html='<table><tr><th>Plazo</th><th>Cuota</th><th>Total pagado</th><th>Intereses</th></tr>'+
+   '<tr><td>'+A+' meses</td><td>'+rd(qa)+'</td><td>'+rd(ta)+'</td><td>'+rd(ta-P)+'</td></tr>'+
+   '<tr><td>'+B+' meses</td><td>'+rd(qb)+'</td><td>'+rd(tb)+'</td><td>'+rd(tb-P)+'</td></tr></table>';
+  var dif=Math.abs(tb-ta);
+  html+='<p style="margin:8px 0 0">La diferencia de costo total es de <b>'+rd(dif)+'</b>. La cuota más baja no siempre es el préstamo más barato.';
+  var i=num('ingreso'); if(i) html+=' Con su ingreso neto, el tope de referencia de todas sus cuotas juntas (30 %) es <b>'+rd(i*.3)+'</b>.';
+  $('outPrest').innerHTML=html+'</p><p class="fb">Ejemplo con cuota fija. Las tasas reales se consultan en la cooperativa.</p>';
+}
+['monto','tasa','plazoA','plazoB','ingreso'].forEach(function(id){$(id).addEventListener('input',prestamos);});
+prestamos();
+
+/* Paso 3: cuestionario */
+var Q=[
+ {p:'Para hacer mi presupuesto, ¿de qué ingreso parto?',o:['Del salario bruto que dice mi contrato','Del ingreso neto: lo que llega a mi mano después de descuentos','De lo que espero ganar con horas extra'],c:1,e:'Se parte del ingreso neto real, después de descuentos.'},
+ {p:'En la regla 50/30/20, el 20 % es para…',o:['Salidas y gustos','Alquiler y comida','Ahorro y abono extra a deudas'],c:2,e:'El 20 % va al ahorro y a pagar deudas antes de tiempo.'},
+ {p:'Si gasto RD$75 diarios en «gastos hormiga», ¿cuánto suman en un año?',o:['Unos RD$2,700','Unos RD$27,000','Unos RD$7,500'],c:1,e:'RD$75 × 30 = RD$2,250 al mes, unos RD$27,000 al año.'},
+ {p:'¿Cuál de estas es una deuda productiva?',o:['Un préstamo para comprar herramientas de trabajo','Un préstamo para un viaje de vacaciones','Financiar un celular de último modelo'],c:0,e:'La deuda productiva genera ingreso o valor a futuro.'},
+ {p:'Préstamo de RD$100,000 al 18 % anual: ¿qué plazo cuesta más en total?',o:['12 meses','36 meses','Cuestan lo mismo'],c:1,e:'A 36 meses se pagan unos RD$30,149 de intereses; a 12 meses, unos RD$10,016.'},
+ {p:'Con RD$35,000 netos y la referencia del 30 %, ¿cuál es el tope para todas mis cuotas juntas?',o:['RD$17,500','RD$7,000','RD$10,500'],c:2,e:'30 % de RD$35,000 = RD$10,500 en cuotas, sin afectar los gastos básicos.'},
+ {p:'¿Cuánto se recomienda guardar en el fondo de emergencia?',o:['De 3 a 6 meses de gastos fijos','Un mes de salario','Lo que sobre a fin de año'],c:0,e:'La referencia es de 3 a 6 meses de gastos fijos.'},
+ {p:'Quiero RD$24,000 en 8 meses. ¿Cuánto debo apartar al mes?',o:['RD$2,000','RD$3,000','RD$4,000'],c:1,e:'RD$24,000 ÷ 8 = RD$3,000 al mes.'},
+ {p:'Para el fondo de emergencia conviene un instrumento…',o:['Con el dinero disponible cuando lo necesite (cuenta de ahorro)','A largo plazo que no se pueda retirar','Guardado en efectivo debajo del colchón'],c:0,e:'Corto plazo y urgencias: dinero disponible (liquidez).'},
+ {p:'«Primero me pago a mí» significa…',o:['Comprarme algo cada vez que cobro','Separar el ahorro el día que cobro y luego gastar','Pagar primero las tarjetas'],c:1,e:'Primero se separa el ahorro y luego se gasta, no al revés.'}
+];
+var qz=$('quiz');
+Q.forEach(function(q,i){
+  var d=document.createElement('div');d.className='q';d.id='q'+i;
+  var h='<p>'+(i+1)+'. '+esc(q.p)+'</p>';
+  q.o.forEach(function(t,j){h+='<label class="opt" id="q'+i+'o'+j+'"><input type="radio" name="q'+i+'" value="'+j+'"><span>'+esc(t)+'</span></label>';});
+  d.innerHTML=h+'<div class="fb hidden" id="fb'+i+'"></div>';qz.appendChild(d);
+});
+
+/* Paso 4: meta */
+function meta(){
+  var m=num('metaMonto'),n=num('metaMeses'),o=$('outMeta');
+  if(!m||!n){o.classList.add('hidden');return;}
+  var plazo=n<12?'corto plazo (menos de un año): conviene una cuenta de ahorro con el dinero disponible':(n<=60?'mediano plazo (de 1 a 5 años): ahorro programado o certificado':'largo plazo (más de 5 años): certificado o ahorro programado a plazo');
+  o.innerHTML='Debe apartar <b>'+rd(m/n)+' al mes</b> durante '+n+' meses. Es una meta de '+plazo+'.';
+  o.classList.remove('hidden');
+}
+['metaMonto','metaMeses'].forEach(function(id){$(id).addEventListener('input',meta);});
+
+/* Envío y nota */
+var enviado=false;
+$('enviar').addEventListener('click',function(){
+  var falta=[];
+  if(!$('nombre').value.trim()) falta.push('su nombre');
+  var sinResp=Q.filter(function(q,i){return !document.querySelector('input[name=q'+i+']:checked');}).length;
+  if(sinResp) falta.push(sinResp+' pregunta(s) del cuestionario');
+  if(!$('metaQue').value.trim()||!num('metaMonto')||!num('metaMeses')) falta.push('su meta de ahorro (qué, cuánto y en cuántos meses)');
+  if(!($('c1').checked||$('c2').checked||$('c3').checked)) falta.push('al menos un compromiso de 30 días');
+  if($('primerPaso').value.trim().length<10) falta.push('su primer paso concreto');
+  var av=$('aviso');
+  if(falta.length){av.innerHTML='Le falta completar: '+falta.join(', ')+'.';av.classList.remove('hidden');av.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  av.classList.add('hidden');
+  var ok=0,filas='';
+  Q.forEach(function(q,i){
+    var r=+document.querySelector('input[name=q'+i+']:checked').value;
+    q.o.forEach(function(t,j){var el=$('q'+i+'o'+j);el.classList.remove('ok','bad');if(j===q.c)el.classList.add('ok');else if(j===r)el.classList.add('bad');});
+    var fb=$('fb'+i);fb.textContent=(r===q.c?'Correcto. ':'Respuesta correcta: '+q.o[q.c]+'. ')+q.e;fb.classList.remove('hidden');
+    if(r===q.c)ok++;
+    filas+='<tr><td>'+(i+1)+'</td><td>'+esc(q.p)+'</td><td>'+esc(q.o[r])+'</td><td>'+(r===q.c?'Correcta':'Incorrecta')+'</td></tr>';
+  });
+  var compromisos=[1,2,3].filter(function(k){return $('c'+k).checked;}).length;
+  var ptsPlan=10+Math.round(compromisos/3*10);
+  var nota=ok*8+ptsPlan;
+  mostrar(nota,ok);
+  if(!enviado){enviado=true;enviarCorreo(nota,ok,filas,compromisos);}
+});
+
+function mostrar(nota,ok){
+  $('resultado').classList.remove('hidden');
+  var el=$('nota'),t0=null;
+  function anim(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/900);el.textContent=Math.round(nota*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(anim);}
+  requestAnimationFrame(anim);
+  $('mensaje').innerHTML=(nota>=70?'<b>¡Felicidades!</b> ':'<b>Buen comienzo.</b> ')+'Acertó '+ok+' de 10 preguntas. Revise arriba la explicación de cada respuesta. Lo más importante es su primer paso: cúmplalo esta semana.';
+  medalla(nota);
+  $('resultado').scrollIntoView({behavior:'smooth'});
+}
+
+function medalla(nota){
+  var c=$('medal'),x=c.getContext('2d'),W=600,H=680;
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1E6B45');g.addColorStop(1,'#2A3F20');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='#ECDB81';x.font='bold 22px Segoe UI, Arial';x.textAlign='center';x.fillText('CONSTANCIA DE PARTICIPACIÓN',W/2,52);
+  x.strokeStyle='#ECDB81';x.lineWidth=4;x.beginPath();x.arc(W/2,250,142,0,Math.PI*2);x.stroke();x.lineWidth=1.5;x.beginPath();x.arc(W/2,250,152,0,Math.PI*2);x.stroke();
+  for(var k=0;k<24;k++){var a=k*Math.PI/12;x.fillStyle='#ECDB81';x.beginPath();x.arc(W/2+165*Math.cos(a),250+165*Math.sin(a),4,0,Math.PI*2);x.fill();}
+  var r=x.createRadialGradient(W/2-30,220,10,W/2,250,125);r.addColorStop(0,'#FFF6C8');r.addColorStop(.6,'#ECDB81');r.addColorStop(1,'#C9A93B');
+  x.fillStyle=r;x.beginPath();x.arc(W/2,250,120,0,Math.PI*2);x.fill();
+  x.fillStyle='#1E6B45';x.font='900 74px Segoe UI, Arial';x.fillText(nota,W/2,262);x.font='bold 22px Segoe UI, Arial';x.fillText('de 100 pts',W/2,298);
+  x.fillStyle='#fff';x.font='bold 30px Segoe UI, Arial';x.fillText('PRÁCTICA COMPLETADA',W/2,452);
+  x.fillStyle='#ECDB81';x.font='22px Segoe UI, Arial';x.fillText('Finanzas Personales: presupuesto, crédito y ahorro',W/2,488);
+  x.fillStyle='#fff';x.font='bold 34px Segoe UI, Arial';
+  var nom=$('nombre').value.trim();while(x.measureText(nom).width>540&&nom.length>3)nom=nom.slice(0,-1);x.fillText(nom,W/2,552);
+  x.font='20px Segoe UI, Arial';x.fillStyle='#E5E0C8';x.fillText('Plan de Educación para Socios 2026 · COOPLACOLONIAL',W/2,600);
+  x.fillText(new Date().toLocaleDateString('es-DO',{day:'numeric',month:'long',year:'numeric'}),W/2,632);
+  var logo=new Image();logo.onload=function(){x.fillStyle='#fff';x.beginPath();x.arc(70,90,48,0,Math.PI*2);x.fill();x.drawImage(logo,28,52,84,76);};logo.src='logo.png';
+}
+$('descargar').addEventListener('click',function(){var a=document.createElement('a');a.download='medalla-finanzas-personales.png';a.href=$('medal').toDataURL('image/png');a.click();});
+$('compartir').addEventListener('click',function(){
+  $('medal').toBlob(function(b){var f=new File([b],'medalla-finanzas-personales.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Mi medalla de Finanzas Personales'}).catch(function(){});}
+    else{$('descargar').click();alert('Se descargó la imagen. Puede compartirla por WhatsApp desde su galería.');}});
+});
+
+function enviarCorreo(nota,ok,filas,compromisos){
+  var nombre=$('nombre').value.trim(),emp=$('empresa').value||'-';
+  var plan=[1,2,3].filter(function(k){return $('c'+k).checked;}).map(function(k){return '<li>'+esc($('c'+k).nextElementSibling.textContent)+'</li>';}).join('');
+  var html='<div style="font-family:Segoe UI,Arial,sans-serif;color:#2A3F20">'+
+   '<div style="background:#1E6B45;color:#fff;padding:14px 18px;border-bottom:5px solid #ECDB81"><b>COOPLACOLONIAL · Práctica Finanzas Personales</b></div>'+
+   '<p><b>Participante:</b> '+esc(nombre)+'<br><b>Empresa o grupo:</b> '+esc(emp)+'<br><b>Nota:</b> '+nota+' / 100 (cuestionario '+ok+'/10, plan '+compromisos+'/3 compromisos)</p>'+
+   '<p><b>Meta de ahorro:</b> '+esc($('metaQue').value.trim())+' · '+rd(num('metaMonto'))+' en '+num('metaMeses')+' meses ('+rd(num('metaMonto')/Math.max(1,num('metaMeses')))+' al mes)</p>'+
+   '<p><b>Compromisos de 30 días:</b></p><ul>'+plan+'</ul><p><b>Primer paso:</b> '+esc($('primerPaso').value.trim())+'</p>'+
+   '<table border="1" cellpadding="6" style="border-collapse:collapse;font-size:13px"><tr style="background:#ECDB81"><th>#</th><th>Pregunta</th><th>Respondió</th><th>Estado</th></tr>'+filas+'</table></div>';
+  $('envioEstado').textContent='Enviando su resultado a la facilitadora…';
+  fetch(WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:CORREO_FACILITADORA,subject:'Práctica Finanzas Personales: '+nombre+' ('+nota+'/100)',html:html})})
+   .then(function(r){$('envioEstado').textContent=r.ok?'Su resultado fue enviado a la facilitadora.':'No se pudo enviar el resultado; muestre esta pantalla a la facilitadora.';})
+   .catch(function(){$('envioEstado').textContent='No se pudo enviar el resultado; muestre esta pantalla a la facilitadora.';});
+}
+</script>
+</body>
+</html>

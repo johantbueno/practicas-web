@@ -2063,5 +2063,28 @@
         ]
       }
     ]
+  },
+  {
+    "nombre": "COOPLACOLONIAL — Cooperativa La Colonial",
+    "icono": "🏛️",
+    "cursos": [
+      {
+        "nombre": "Plan de Educación para Socios 2026",
+        "icono": "💰",
+        "tipoClase": "taller",
+        "tipoLabel": "Charla de 45 minutos · individual",
+        "practicas": [
+          {
+            "badge": "Práctica",
+            "titulo": "Finanzas Personales: presupuesto, crédito y ahorro",
+            "desc": "Calculadora de presupuesto 50/30/20, comparador de préstamos, cuestionario de 10 preguntas con explicación, meta de ahorro y plan de acción de 30 días. Incluye medalla para compartir.",
+            "duracion": "15 a 20 minutos, individual",
+            "puntos": "100 pts",
+            "aprobacion": "70 %",
+            "url": "https://portal-practicas.plataformajt.com/coop-colonial-finanzas-personales/"
+          }
+        ]
+      }
+    ]
   }
 ]
