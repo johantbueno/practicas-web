@@ -1650,6 +1650,56 @@
             "url": "https://portal-practicas.plataformajt.com/dblf-e8/"
           }
         ]
+      },
+      {
+        "nombre": "Programa en Medición de Cargas de Trabajo y Optimización Organizacional",
+        "icono": "⏱️",
+        "tipoClase": "programa",
+        "tipoLabel": "Programa · Módulos II y III · 4 encuentros",
+        "esSecuencial": false,
+        "cursoId": "pmct",
+        "practicas": [
+          {
+            "badge": "Encuentro 1 · Módulo II",
+            "unidad": "e1",
+            "titulo": "Carga de trabajo y estudio de tiempos",
+            "desc": "El participante aprenderá a estructurar inventarios de procesos y a calcular tiempos estándar precisos mediante técnicas de cronometraje con valoración del ritmo y suplementos reglamentarios.",
+            "duracion": "5 pasos · 120 min",
+            "puntos": "100 pts (retroalimentación)",
+            "aprobacion": "Completar los 5 pasos",
+            "url": "https://portal-practicas.plataformajt.com/pmct-e1/"
+          },
+          {
+            "badge": "Encuentro 2 · Módulo II",
+            "unidad": "e2",
+            "titulo": "Métodos complementarios de medición y selección técnica",
+            "desc": "El participante seleccionará y aplicará técnicas de muestreo del trabajo, autorregistro, estimación PERT y tiempos predeterminados según la naturaleza operativa.",
+            "duracion": "5 pasos · 120 min",
+            "puntos": "100 pts (retroalimentación)",
+            "aprobacion": "Completar los 5 pasos",
+            "url": "https://portal-practicas.plataformajt.com/pmct-e2/"
+          },
+          {
+            "badge": "Encuentro 3 · Módulo III",
+            "unidad": "e3",
+            "titulo": "Capacidad operativa, balance de cargas y restricciones",
+            "desc": "El participante determinará el tiempo disponible efectivo, cuantificará la carga total y diagnosticará cuellos de botella organizacionales.",
+            "duracion": "5 pasos · 120 min",
+            "puntos": "100 pts (retroalimentación)",
+            "aprobacion": "Completar los 5 pasos",
+            "url": "https://portal-practicas.plataformajt.com/pmct-e3/"
+          },
+          {
+            "badge": "Encuentro 4 · Módulo III",
+            "unidad": "e4",
+            "titulo": "Dimensionamiento de personal y optimización organizativa",
+            "desc": "El participante calculará la dotación requerida de personal (FTE), determinará brechas y formulará propuestas viables de optimización.",
+            "duracion": "5 pasos · 120 min",
+            "puntos": "100 pts (retroalimentación)",
+            "aprobacion": "Completar los 5 pasos",
+            "url": "https://portal-practicas.plataformajt.com/pmct-e4/"
+          }
+        ]
       }
     ]
   },
