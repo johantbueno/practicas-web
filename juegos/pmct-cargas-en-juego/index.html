@@ -40,7 +40,7 @@ input.nom{font-size:18px;padding:12px;border-radius:12px;border:2px solid #cfe7e
 @media(max-width:600px){.preg{font-size:18px}.top h1{font-size:14px}.card{padding:15px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<div class="top"><img src="img/logo.png" alt="Comunicación Integral"><h1>Cargas en juego</h1><div class="stats"><span id="sPts">0 pts</span><span id="sRacha"></span></div></div>
+<div class="top"><img src="img/logo.png" alt="Comunicación Integral"><h1>Cargas en juego</h1><div class="stats"><span id="sPts">0 pts</span><span id="sRacha"></span><button id="snd" class="ay" style="padding:5px 10px" aria-pressed="true">Sonido: sí</button></div></div>
 <main id="app"></main><div class="pts" id="pts" role="status" aria-live="polite"></div>
 <div class="pie">Repaso del Programa en Medición de Cargas de Trabajo · Desarrollado por Dra. María Nicole Morillo · Comunicación Integral</div>
 <script>
@@ -48,12 +48,56 @@ const DATA={"2": [{"q": "¿Cuál es el propósito metodológico de calificar el 
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=id=>document.getElementById(id), app=$('app');
 const T_PREG=40, KEY='pmct_cargas_juego_v1';
+/* ===== Sonido: todo sintetizado con Web Audio (sin archivos ni derechos de autor) ===== */
+const Snd=(()=>{
+  let ac,mus,fx,noiseBuf,on=true,musica=false,paso=0,next=0,tid=null,roll=false,rollN=0;
+  try{on=(JSON.parse(localStorage.getItem('pmct_cargas_snd'))??true)}catch(e){}
+  const BPM=116,STEP=60/BPM/4;
+  const RAIZ=[110,87.31,130.81,98];            // La, Fa, Do, Sol (cada compás)
+  const ARP=[0,12,7,12,0,12,7,16,0,12,7,12,5,12,7,19]; // semitonos sobre la raíz
+  const bajo=[0,0,12,0,0,0,7,0, 0,0,12,0,7,0,5,0];
+  function init(){if(ac)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();
+    mus=ac.createGain();mus.gain.value=.16;mus.connect(ac.destination);fx=ac.createGain();fx.gain.value=.55;fx.connect(ac.destination);
+    noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const hz=(f,s)=>f*Math.pow(2,s/12);
+  function osc(tipo,f,t,dur,vol,dest,f2){const o=ac.createOscillator(),g=ac.createGain();o.type=tipo;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.02)}
+  function ruido(t,dur,vol,dest,filtro,fr){const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=noiseBuf;f.type=filtro;f.frequency.value=fr;
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(dest);s.start(t);s.stop(t+dur+.02)}
+  const bombo=(t,v,d)=>osc('sine',150,t,.22,v,d,42);
+  const tarola=(t,v,d)=>{ruido(t,.14,v*.8,d,'highpass',1800);osc('triangle',210,t,.09,v*.5,d,140)};
+  const hat=(t,v,d)=>ruido(t,.04,v*.5,d,'highpass',7000);
+  const tom=(t,f,v,d)=>osc('sine',f,t,.28,v,d,f*.55);
+  function nota(i,t){
+    const c=(i>>4)&3,p=i&15,r=RAIZ[c];
+    if(p%4===0||p===10)bombo(t,.9,mus);
+    if(p===4||p===12)tarola(t,.55,mus);
+    if(p%2===0)hat(t,.35,mus);
+    if(bajo[p]||p===0)osc('sawtooth',hz(r,bajo[p]),t,STEP*1.8,.3,mus);
+    osc('triangle',hz(r*2,ARP[p]),t,STEP*1.4,.22,mus);
+    if(roll){rollN++;tarola(t,Math.min(.25+rollN*.03,.9),mus)}   // redoble creciente
+  }
+  function plan(){while(next<ac.currentTime+.25){nota(paso,next);next+=STEP;paso=(paso+1)&63}}
+  return{
+    get on(){return on},
+    iniciar(){init();if(!ac)return;if(ac.state==='suspended')ac.resume();if(!on||musica)return;musica=true;paso=0;next=ac.currentTime+.08;tid=setInterval(plan,60)},
+    parar(){musica=false;roll=false;clearInterval(tid)},
+    redoble(v){roll=!!v&&on;if(!v)rollN=0},
+    toggle(){on=!on;try{localStorage.setItem('pmct_cargas_snd',JSON.stringify(on))}catch(e){}if(!on)this.parar();return on},
+    bien(racha){if(!on||!ac)return;const t=ac.currentTime+.01;tom(t,200,.7,fx);[0,4,7,12].forEach((s,i)=>osc('triangle',hz(523.25,s+(racha>2?4:0)),t+.07+i*.07,.3,.35,fx));if(racha>=3)tarola(t+.4,.6,fx)},
+    mal(){if(!on||!ac)return;const t=ac.currentTime+.01;tom(t,130,.9,fx);tom(t+.12,95,.9,fx);osc('sawtooth',110,t,.35,.2,fx,60)},
+    fin(){if(!on||!ac)return;const t=ac.currentTime+.05;[0,4,7,12,16].forEach((s,i)=>osc('square',hz(392,s),t+i*.11,.4,.22,fx));for(let i=0;i<6;i++)tarola(t+i*.055,.3+i*.1,fx);bombo(t+.6,1,fx)},
+    tic(){if(!on||!ac)return;osc('square',880,ac.currentTime,.05,.15,fx)}
+  };
+})();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)Snd.parar()});
 const MODOS={'2':['Módulo II','Estudio de tiempos, muestreo, PERT y DAFP (20 preguntas)'],'3':['Módulo III','Capacidad, ocupación y dimensionamiento (20 preguntas)'],'m':['Reto mixto','10 preguntas al azar de cada módulo (20 preguntas)']};
 let S={};
 const mezcla=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const guardado=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
 const guardar=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
 function inicio(){
+  Snd.parar();
   const g=guardado();S={modo:'2'};
   app.innerHTML=`<div class="card"><h2>Cargas en juego</h2>
   <p>Responda cada pregunta antes de que se acabe el tiempo. Más rápido y en racha, más puntos. Al final repasamos solo lo que falló, porque recordar es lo que enseña.</p>
@@ -73,7 +117,7 @@ function empezar(nombre){
 let timer=null;
 function marcador(){$('sPts').textContent=S.pts+' pts';$('sRacha').textContent=S.racha>1?'Racha x'+S.racha:''}
 function pregunta(){
-  clearInterval(timer);marcador();
+  clearInterval(timer);Snd.redoble(false);Snd.iniciar();marcador();
   const p=S.cola[S.i];S.resp=false;S.t=T_PREG;S.tmax=T_PREG;
   const rep=S.fase==='repaso';
   app.innerHTML=`<div class="card"><div class="meta"><span>${rep?'Repaso de lo que falló':'Pregunta'} ${S.i+1} de ${S.cola.length}</span><span id="tt">${S.t} s</span></div>
@@ -90,10 +134,10 @@ function pregunta(){
   }
   timer=setInterval(()=>{S.t-=0.25;if(S.t<=0){S.t=0;pintaT();responder(-1)}else pintaT()},250);
 }
-function pintaT(){const t=$('tt');if(!t)return;t.textContent=Math.ceil(S.t)+' s';const b=$('bt');b.firstElementChild.style.width=(S.t/S.tmax*100)+'%';b.classList.toggle('bajo',S.t<8)}
+function pintaT(){const t=$('tt');if(!t)return;if(S.t<8&&S.fase==='juego'&&!S.resp)Snd.redoble(true);t.textContent=Math.ceil(S.t)+' s';const b=$('bt');b.firstElementChild.style.width=(S.t/S.tmax*100)+'%';b.classList.toggle('bajo',S.t<8)}
 function aviso(txt){const e=$('pts');e.textContent=txt;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1100)}
 function responder(k){
-  if(S.resp)return;S.resp=true;clearInterval(timer);
+  if(S.resp)return;S.resp=true;clearInterval(timer);Snd.redoble(false);
   const p=S.cola[S.i],rep=S.fase==='repaso',bien=k>=0&&p.o[k].ok;
   document.querySelectorAll('.op').forEach(b=>{b.disabled=true;const kk=+b.dataset.k;if(p.o[kk].ok)b.classList.add('ok');else if(kk===k)b.classList.add('no')});
   let msg;
@@ -104,6 +148,7 @@ function responder(k){
     if(!rep){S.racha=0;S.fallos.push(p)}
     msg=(k<0?'Se acabó el tiempo. ':'No es esa. ')+'La respuesta correcta está marcada en verde.';
   }
+  bien?Snd.bien(S.racha):Snd.mal();
   marcador();
   $('fb').innerHTML=`<div class="fb ${bien?'ok':'no'}">${msg}</div><div style="margin-top:12px"><button class="btn" id="sig">${S.i+1<S.cola.length?'Siguiente':(rep?'Ver resultado':(S.fallos.length?'Repasar lo que falló':'Ver resultado'))}</button></div>`;
   $('sig').focus();$('sig').onclick=siguiente;
@@ -116,7 +161,7 @@ function siguiente(){
 }
 function medalla(p){return p>=90?'Analista experta en cargas':p>=70?'Analista de cargas':p>=50?'Analista en formación':'Aprendiz de cargas'}
 function fin(){
-  clearInterval(timer);const pc=Math.round(S.ok/S.total*100);
+  clearInterval(timer);Snd.parar();Snd.fin();const pc=Math.round(S.ok/S.total*100);
   const g=guardado();const top=(g.top||[]);top.push({n:S.nombre,p:S.pts,m:MODOS[S.modo][0],f:Date.now()});top.sort((a,b)=>b.p-a.p);g.top=top.slice(0,10);guardar(g);
   const rec=S.rec||0;
   app.innerHTML=`<div class="card" style="text-align:center"><h2>${E(S.nombre)}, terminó</h2><div class="grande">${S.pts} pts</div>
@@ -133,5 +178,7 @@ document.addEventListener('keydown',e=>{
   if(S.fase&&!S.resp&&document.querySelector('.op')&&/^[1-4]$/.test(e.key)){const b=document.querySelector(`.op[data-k="${+e.key-1}"]`);if(b&&!b.disabled)b.click()}
   else if(e.key==='Enter'&&S.resp&&$('sig'))$('sig').click();
 });
+$('snd').textContent='Sonido: '+(Snd.on?'sí':'no');$('snd').setAttribute('aria-pressed',Snd.on);
+$('snd').onclick=()=>{const o=Snd.toggle();$('snd').textContent='Sonido: '+(o?'sí':'no');$('snd').setAttribute('aria-pressed',o);if(o&&S.fase)Snd.iniciar()};
 inicio();
 </script></body></html>
