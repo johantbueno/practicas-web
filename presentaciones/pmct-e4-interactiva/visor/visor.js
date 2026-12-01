@@ -21,7 +21,7 @@
     var elData = document.getElementById('logo-infotep');
     var src = elData && elData.textContent ? elData.textContent.trim() : '';
     img.src = src;
-    img.alt = 'INFOTEP';
+    img.alt = (elData && elData.getAttribute('data-alt')) || 'INFOTEP';
     cont.appendChild(img);
     return cont;
   }
