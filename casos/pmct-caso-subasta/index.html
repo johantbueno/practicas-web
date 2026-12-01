@@ -1,0 +1,62 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La subasta que no cabía en el día</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:#031047;color:#1f2d3d}
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#fff;border-bottom:4px solid #a8d52f}
+.top img{height:34px}.top h1{font-size:16px;margin:0;color:#031047;flex:1}.top .med{font-weight:800;color:#0b6f66;white-space:nowrap}
+.barra{height:6px;background:#0b6f66}.barra div{height:6px;background:#a8d52f;width:0;transition:width .5s}
+main{max-width:980px;margin:0 auto;padding:18px}
+.escena{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.35);animation:entra .6s ease}
+@keyframes entra{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.img{position:relative;aspect-ratio:16/8;background:#0b6f66 center/cover no-repeat}
+.lugar{position:absolute;left:14px;bottom:14px;background:rgba(3,16,71,.85);color:#fff;padding:6px 14px;border-radius:20px;font-size:14px;border-left:5px solid #a8d52f}
+.cont{padding:18px 22px 22px}
+.burbuja{display:flex;gap:10px;margin:10px 0;opacity:0;animation:aparece .5s forwards}
+.burbuja .quien{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:#12a696;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.burbuja.n .quien{background:#5b6770}.burbuja .txt{background:#eef7f5;border-radius:4px 16px 16px 16px;padding:10px 14px;font-size:17px;line-height:1.45}
+.burbuja.n .txt{background:#f4f4f6;font-style:italic}.burbuja b{display:block;font-size:13px;color:#0b6f66}
+@keyframes aparece{to{opacity:1}}
+.datos{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.datos span{background:#031047;color:#fff;border-radius:10px;padding:8px 12px;font-size:15px}
+.reto{margin-top:14px;border:2px solid #12a696;border-radius:14px;padding:14px}.reto h3{margin:0 0 10px;color:#031047;font-size:17px}
+.op{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 14px;border-radius:10px;border:1.5px solid #cfe7e3;background:#fff;font-size:16px;cursor:pointer}
+.op:hover{border-color:#12a696}.op.ok{background:#e7f8e0;border-color:#3a9b2c}.op.no{background:#fdecea;border-color:#c0392b}
+.calc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.calc input{font-size:18px;padding:9px 12px;border-radius:10px;border:1.5px solid #cfe7e3;width:150px}
+.btn{background:#12a696;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:16px;font-weight:700;cursor:pointer}.btn.sec{background:#5b6770}
+.fb{margin-top:10px;padding:10px 12px;border-radius:10px;display:none}.fb.ok{display:block;background:#e7f8e0}.fb.no{display:block;background:#fff4e2}
+.nav{display:flex;justify-content:space-between;margin-top:18px}
+.toast{position:fixed;right:16px;top:70px;background:#a8d52f;color:#031047;padding:12px 16px;border-radius:14px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.3);transform:translateX(130%);transition:transform .5s}
+.toast.on{transform:none}
+.cert{text-align:center;padding:24px}.cert h2{color:#031047}.medallas{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
+.medallas span{background:#031047;color:#a8d52f;border-radius:30px;padding:8px 14px;font-weight:700}
+input.nom{font-size:17px;padding:10px;border-radius:10px;border:1.5px solid #cfe7e3;width:min(360px,90%)}
+.pie{color:#cfe7e3;text-align:center;font-size:13px;padding:14px}
+@media(max-width:600px){.burbuja .txt{font-size:15px}.cont{padding:14px}.top h1{font-size:14px}}
+</style></head><body>
+<div class="top"><img src="img/logo.png" alt="Comunicación Integral"><h1>La subasta que no cabía en el día</h1><div class="med" id="med">Medallas: 0</div></div>
+<div class="barra"><div id="prog"></div></div><main id="app"></main><div class="toast" id="toast"></div>
+<div class="pie">Caso ilustrativo para el Programa en Medición de Cargas de Trabajo · Desarrollado por Dra. María Nicole Morillo · Comunicación Integral</div>
+<script>
+const H={"titulo": "La subasta que no cabía en el día", "sub": "Módulo III · Caso interactivo: capacidad y dimensionamiento paso a paso", "medalla_final": "Estratega de capacidad y dotación", "escenas": [{"img": "s9", "lugar": "Banco central · Sección de Subastas de Divisas · 2:40 p. m.", "dialogo": [["Narrador", "La subasta diaria de divisas cierra a las 3:00 p. m. y el equipo de 3 analistas sale todos los días a las 7:00 p. m."], ["Luis", "Soy Luis, jefe de la sección. Mi equipo está agotado. ¿Es falta de gente o falta de método?"]]}, {"img": "s10", "lugar": "Carga anual de la sección", "dialogo": [["Luis", "Con el estudio de tiempos ya tenemos los estándares. Volúmenes del año:"]], "datos": ["Validar posturas: 9.000 × 0,40 h", "Adjudicar y publicar: 250 × 3,0 h", "Conciliar y reportar: 250 × 4,0 h"], "calculo": {"et": "Carga total (horas al año)", "val": 5350.0, "tol": 1, "ayuda": "Multiplique cada volumen por su tiempo y sume.", "fb": "3.600 + 750 + 1.000 = 5.350 horas."}, "medalla": "Carga calculada"}, {"img": "s10", "lugar": "Capacidad del equipo", "dialogo": [["Luis", "Cada analista dispone de 1.600 horas efectivas al año, después de vacaciones, feriados, ausencias y reuniones."], ["Narrador", "Calcule el índice de ocupación: carga / (3 × 1.600), en porcentaje."]], "calculo": {"et": "Ocupación (%)", "val": 111.5, "tol": 0.2, "ayuda": "5.350 / 4.800 × 100", "fb": "5.350 / 4.800 = 111,5 %: sobrecarga (más de 90 %)."}, "medalla": "Semáforo de ocupación"}, {"img": "s11", "lugar": "¿Dónde se atasca?", "dialogo": [["Luis", "Recepción procesa 30 posturas por hora, validación 12 y publicación 20."]], "pregunta": {"q": "¿Cuál es el cuello de botella?", "ops": [["La validación (12 por hora)", true], ["La recepción (30 por hora)", false], ["La publicación (20 por hora)", false]], "fb_ok": "Correcto: la etapa más lenta fija la salida de todo el proceso.", "fb_no": "El cuello de botella es la etapa más lenta, no la más rápida."}}, {"img": "s12", "lugar": "Personal requerido", "dialogo": [["Narrador", "Calcule el personal requerido con 10 % de holgura: (5.350 / 1.600) × 1,10."]], "calculo": {"et": "FTE con holgura", "val": 3.68, "tol": 0.02, "ayuda": "5.350 / 1.600 = 3,34; por 1,10.", "fb": "3,34 × 1,10 = 3,68 → se requieren 4 plazas; brecha = 4 − 3 = +1."}, "medalla": "Dimensionamiento"}, {"img": "s14", "lugar": "Antes de pedir la plaza", "dialogo": [["Ana", "Luis, ¿y si automatizamos la validación de posturas? Ahorraríamos el 20 % de esas 3.600 horas."], ["Narrador", "Nueva carga = 5.350 − 720. Calcule el nuevo FTE con 10 % de holgura."]], "calculo": {"et": "Nuevo FTE con holgura", "val": 3.18, "tol": 0.02, "ayuda": "4.630 / 1.600 × 1,10", "fb": "4.630 / 1.600 × 1,10 = 3,18. Con la regla del DAFP (decimal 0,18 ≤ 0,30) bastan 3 personas."}, "medalla": "Optimizar primero"}, {"img": "s13", "lugar": "Comité de dirección", "dialogo": [["Gerente", "Luis, ¿por qué no pide simplemente una plaza más?"], ["Luis", "Porque los datos muestran que, si automatizamos la validación, los 3 analistas bastan y dejamos de estar en sobrecarga."]], "pregunta": {"q": "¿Qué hace más convincente la propuesta de Luis?", "ops": [["Mostrar carga, ocupación, brecha y la medida de optimización con su ahorro.", true], ["Decir que el equipo está cansado.", false], ["Comparar con otras secciones que tienen más personal.", false]], "fb_ok": "Así se defiende un estudio: con datos, supuestos claros y una alternativa a contratar.", "fb_no": "Las percepciones y las comparaciones sin datos no convencen a una alta dirección."}}, {"img": "s8", "lugar": "Fin del caso", "dialogo": [["Narrador", "El comité aprobó la automatización y una revisión en seis meses con los mismos indicadores."], ["Luis", "Medir, calcular, optimizar y después decidir. Así sí."]], "final": true}]};let i=0,med=[],resuelto={};
+const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function ganar(m){if(m&&!med.includes(m)){med.push(m);document.getElementById('med').textContent='Medallas: '+med.length;const t=document.getElementById('toast');t.textContent='Medalla: '+m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600);}}
+function pinta(){const s=H.escenas[i];document.getElementById('prog').style.width=(100*i/(H.escenas.length-1))+'%';
+ let h=`<section class="escena"><div class="img" style="background-image:url(img/${s.img}.jpg)"><span class="lugar">${E(s.lugar)}</span></div><div class="cont">`;
+ s.dialogo.forEach((d,k)=>{const n=d[0]==='Narrador';h+=`<div class="burbuja ${n?'n':''}" style="animation-delay:${.35+k*.9}s"><div class="quien">${n?'…':E(d[0][0])}</div><div class="txt"><b>${E(d[0])}</b>${E(d[1])}</div></div>`});
+ if(s.datos)h+=`<div class="datos">${s.datos.map(x=>`<span>${E(x)}</span>`).join('')}</div>`;
+ if(s.pregunta){h+=`<div class="reto"><h3>${E(s.pregunta.q)}</h3>`+s.pregunta.ops.map((o,k)=>`<button class="op" data-k="${k}">${E(o[0])}</button>`).join('')+`<div class="fb" id="fb"></div></div>`;}
+ if(s.calculo){h+=`<div class="reto"><h3>Su cálculo: ${E(s.calculo.et)}</h3><div class="calc"><input id="val" inputmode="decimal" placeholder="Escriba el número"><button class="btn" id="comp">Comprobar</button><button class="btn sec" id="ayu">Pista</button></div><div class="fb" id="fb"></div></div>`;}
+ if(s.final){h+=`<div class="cert"><h2>Caso completado</h2><p>Medallas obtenidas:</p><div class="medallas">${med.concat([H.medalla_final]).map(m=>`<span>${E(m)}</span>`).join('')}</div>
+ <p>Escriba su nombre para su constancia:</p><input class="nom" id="nom" placeholder="Nombre y apellido"><p><button class="btn" onclick="window.print()">Guardar constancia (PDF)</button></p></div>`;}
+ h+=`<div class="nav"><button class="btn sec" id="ant" ${i?'':'disabled'}>Anterior</button><button class="btn" id="sig">${s.final?'Volver a empezar':'Siguiente'}</button></div></div></section>`;
+ const app=document.getElementById('app');app.innerHTML=h;window.scrollTo({top:0,behavior:'smooth'});
+ app.querySelectorAll('.op').forEach(b=>b.onclick=()=>{const o=s.pregunta.ops[b.dataset.k],fb=document.getElementById('fb');app.querySelectorAll('.op').forEach(x=>x.classList.remove('ok','no'));
+   b.classList.add(o[1]?'ok':'no');fb.className='fb '+(o[1]?'ok':'no');fb.textContent=o[1]?s.pregunta.fb_ok:s.pregunta.fb_no;if(o[1]){resuelto[i]=1;ganar(s.medalla);}});
+ const c=document.getElementById('comp');if(c){c.onclick=()=>{const v=parseFloat(document.getElementById('val').value.replace(/\./g,'').replace(',','.').trim()||document.getElementById('val').value),fb=document.getElementById('fb');
+   const x=parseFloat(String(document.getElementById('val').value).replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));
+   if(Math.abs(x-s.calculo.val)<=s.calculo.tol){fb.className='fb ok';fb.textContent='¡Correcto! '+s.calculo.fb;resuelto[i]=1;ganar(s.medalla);}else{fb.className='fb no';fb.textContent='Aún no. '+s.calculo.ayuda;}};
+   document.getElementById('ayu').onclick=()=>{const fb=document.getElementById('fb');fb.className='fb no';fb.textContent='Pista: '+s.calculo.ayuda;};}
+ if(!s.pregunta&&!s.calculo&&s.medalla)ganar(s.medalla);
+ document.getElementById('ant').onclick=()=>{if(i>0){i--;pinta();}};
+ document.getElementById('sig').onclick=()=>{if(s.final){i=0;med=[];document.getElementById('med').textContent='Medallas: 0';pinta();return;}
+   if((s.pregunta||s.calculo)&&!resuelto[i]){const fb=document.getElementById('fb');fb.className='fb no';fb.textContent='Resuelva el reto para continuar (use la pista si la necesita).';return;}i++;pinta();};}
+pinta();
+</script></body></html>
