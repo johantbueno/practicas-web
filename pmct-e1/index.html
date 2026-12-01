@@ -470,7 +470,7 @@ main li, main p, main dd, main dt, .tp-footer{overflow-wrap:anywhere;}
       <div class="alert info"><strong>Objetivo de la actividad:</strong> El inventario estructurado de procesos evita omisiones críticas al medir la operatividad y previene la duplicidad de funciones en los equipos de trabajo. Además, proporciona una base objetiva e incuestionable para justificar necesidades presupuestarias y reorganizaciones departamentales.</div>
       <div class="alert gold"><strong>Sobre este curso:</strong> "Medición de Cargas de Trabajo" es un programa presencial en Comunicación Integral; los Módulos II y III (16 horas) se imparten en 4 encuentros de medio día. Esta práctica se realiza durante el encuentro y corresponde a Encuentro 1 · Módulo II.</div>
       <h2>Sus datos</h2>
-      <p>Complete esto antes de enviar: su facilitador recibirá su calificación identificada con este nombre.</p>
+      <p>Complete esto antes de enviar: su facilitadora recibirá su calificación identificada con este nombre.</p>
       <div class="field-grid">
         <div class="field"><label for="est_nombre">Nombre completo del participante</label><input type="text" id="est_nombre" placeholder="Su nombre y apellido"></div>
         <div class="field"><label for="est_correo">Correo del participante (opcional)</label><input type="text" id="est_correo" placeholder="nombre@correo.com"></div>
@@ -1388,14 +1388,14 @@ function renderAIReview(data){
   box.innerHTML = '<strong>🎓 Evaluación de Nicole:</strong> ' + data.total + ' / 100 pts.<br>' +
     (data.comentario_general ? '<p style="margin:.5rem 0;">' + escapeHtml(data.comentario_general) + '</p>' : '') +
     '<ul style="margin:.5rem 0 0; padding-left:1.2rem; font-size:.85rem;">' + rows + '</ul>' +
-    '<p style="margin:.6rem 0 0; font-size:.72rem; color:var(--muted);">Esta evaluación es orientativa y no reemplaza la nota oficial de su facilitador.</p>';
+    '<p style="margin:.6rem 0 0; font-size:.72rem; color:var(--muted);">Esta evaluación es orientativa y no reemplaza la nota oficial de su facilitadora.</p>';
 }
 
 function requestAIGrading(localResult){
   var box = document.getElementById('ai-review');
   box.style.display = 'block';
   box.className = 'alert info';
-  box.innerHTML = '<strong>🎓 Nicole:</strong> analizando el contenido de sus respuestas (puede tardar hasta 10 minutos) y notificando a su facilitador por correo. Su nota automática ya quedó registrada arriba…';
+  box.innerHTML = '<strong>🎓 Nicole:</strong> analizando el contenido de sus respuestas (puede tardar hasta 10 minutos) y notificando a su facilitadora por correo. Su nota automática ya quedó registrada arriba…';
   fetchWithTimeout(AI_GRADE_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -1415,7 +1415,7 @@ function requestAIGrading(localResult){
 document.getElementById('btn-submit').addEventListener('click', function(){
   saveAll();
   if(!filled(val('est_nombre'))){
-    alert('Antes de enviar, escriba su nombre completo (arriba de la portada) para que su facilitador pueda identificar su entrega.');
+    alert('Antes de enviar, escriba su nombre completo (arriba de la portada) para que su facilitadora pueda identificar su entrega.');
     document.getElementById('est_nombre').focus();
     document.getElementById('portada').scrollIntoView({ behavior:'smooth' });
     return;
