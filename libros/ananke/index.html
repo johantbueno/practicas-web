@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Práctica Ciberseguridad: Ananke</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#0b1a4a;--ac:#E8B010;--tx:#eef2ff;--mut:#9fb0de;--pnl:#101f55;--lin:rgba(255,255,255,.14);--btn:rgba(255,255,255,.09)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+.app{position:fixed;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 50% 38%,color-mix(in srgb,var(--bg) 70%,#3a63d6) 0%,var(--bg) 62%,#050c26 100%)}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;min-height:54px;z-index:5}
+header img{height:34px;max-width:120px;object-fit:contain;background:#fff;border-radius:6px;padding:3px 6px}
+header h1{font-size:16px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg{background:var(--btn);border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap;color:var(--mut)}
+.cta{background:var(--ac);color:#0b1a4a;font-weight:700;text-decoration:none;padding:8px 16px;border-radius:999px;font-size:14px;white-space:nowrap}
+.cta:hover{filter:brightness(1.08)}
+#stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.book{transition:transform .6s ease;will-change:transform}
+.page{background:#fff;overflow:hidden}
+.page img{width:100%;height:100%;display:block;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.page a.lk,#sheet a.lk{position:absolute;display:block;border-radius:3px;background:rgba(232,176,16,.0);transition:background .15s}
+.page a.lk:hover,#sheet a.lk:hover{background:rgba(232,176,16,.28);outline:1px solid rgba(232,176,16,.7)}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:84px;border:0;border-radius:10px;background:var(--btn);color:var(--tx);cursor:pointer;z-index:4;display:flex;align-items:center;justify-content:center}
+.nav:hover{background:rgba(255,255,255,.2)}.nav:disabled{opacity:.25;cursor:default}
+#prev{left:8px}#next{right:8px}
+#zoom{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;z-index:3;display:none}
+#zoom.on{display:block}#zoom.drag{cursor:grabbing}
+#sheet{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;background:#fff;box-shadow:0 10px 50px rgba(0,0,0,.55)}
+#sheet .pp{position:relative;flex:none}
+#sheet img{width:100%;height:100%;display:block;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.zinfo{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(0,0,0,.6);border-radius:999px;padding:4px 14px;font-size:13px;z-index:6;display:none;pointer-events:none}
+.zinfo.on{display:block}
+footer{z-index:5;padding:6px 10px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+#scrub{width:100%;margin:0;accent-color:var(--ac);height:14px;cursor:pointer}
+.bar{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.grp{display:flex;align-items:center;gap:6px}
+.credito{font-size:12px;color:var(--mut);white-space:nowrap}
+.ib{width:42px;height:42px;border:0;border-radius:10px;background:var(--btn);color:var(--tx);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ib:hover{background:rgba(255,255,255,.2)}.ib.act{background:var(--ac);color:#0b1a4a}.ib:disabled{opacity:.3}
+.ib svg,.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pin{display:flex;align-items:center;gap:4px;white-space:nowrap;color:var(--mut);font-size:14px}
+.pin input{width:54px;height:38px;border-radius:8px;border:1px solid var(--lin);background:rgba(0,0,0,.25);color:var(--tx);text-align:center;font:inherit}
+#panel{position:absolute;top:0;bottom:0;left:0;width:min(340px,86vw);background:var(--pnl);border-right:1px solid var(--lin);z-index:8;transform:translateX(-102%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:6px 0 30px rgba(0,0,0,.4)}
+#panel.on{transform:none}
+.tabs{display:flex;border-bottom:1px solid var(--lin)}
+.tabs button{flex:1;padding:12px 4px;background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);font:600 14px inherit;cursor:pointer}
+.tabs button.on{color:var(--tx);border-bottom-color:var(--ac)}
+.tabs .x{flex:none;width:44px;font-size:20px}
+.cont{flex:1;overflow:auto;padding:10px}
+.cont[hidden]{display:none}
+.toc a{display:flex;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:8px;color:var(--tx);text-decoration:none;cursor:pointer}
+.toc a:hover,.toc a.cur{background:var(--btn)}
+.toc a span:last-child{color:var(--mut);flex:none}
+.toc a.n2{padding-left:26px;font-size:14px}.toc a.n3{padding-left:42px;font-size:13px}
+.vacio{color:var(--mut);padding:14px 6px}
+.th{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.th button{background:none;border:2px solid transparent;border-radius:8px;padding:4px;color:var(--mut);cursor:pointer;font:12px inherit}
+.th button img{width:100%;display:block;border-radius:3px;background:#fff}
+.th button.cur{border-color:var(--ac);color:var(--tx)}
+#q{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--lin);background:rgba(0,0,0,.25);color:var(--tx);font:inherit;margin-bottom:8px}
+.res{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--lin);padding:9px 6px;color:var(--tx);cursor:pointer;font:13px/1.4 inherit}
+.res:hover{background:var(--btn)}.res b{color:var(--ac)}.res mark{background:var(--ac);color:#0b1a4a;border-radius:2px}
+.acerca{border-top:1px solid var(--lin);padding:10px 14px;font-size:12px;color:var(--mut)}
+#mas{position:absolute;right:8px;bottom:78px;background:var(--pnl);border:1px solid var(--lin);border-radius:12px;padding:6px;display:none;flex-direction:column;gap:4px;z-index:9;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#mas.on{display:flex}
+#mas button,#mas a{display:flex;align-items:center;gap:10px;padding:10px 14px;border:0;background:none;color:var(--tx);font:14px inherit;cursor:pointer;border-radius:8px;text-decoration:none;white-space:nowrap}
+#mas button:hover,#mas a:hover{background:var(--btn)}
+#mas svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#000c;padding:8px 16px;border-radius:999px;z-index:20;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+.m-only{display:none}
+@media (max-width:640px){
+ header{padding:6px 10px;gap:8px;min-height:48px}header h1{font-size:14px}header img{height:28px;max-width:80px}
+ .cta{padding:6px 12px;font-size:13px}.d-only{display:none!important}.m-only{display:inline-flex}
+ .nav{width:34px;height:64px}.credito{display:none}.ib{width:40px;height:40px}
+ header .pg{display:none}.app.zo .nav{display:none}
+ .app:not(.zo) #bZout{display:none}.bar,.grp{gap:4px}.ib{width:38px;height:38px}.pin{font-size:13px}.pin input{width:44px;height:36px}
+}
+:fullscreen header{min-height:44px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+ <header>
+  <img id="logo" alt="Logo" hidden>
+  <h1 id="tit"></h1>
+  <span class="pg" id="pgInd" aria-live="polite"></span>
+  <a class="cta" id="cta" target="_blank" rel="noopener" hidden></a>
+ </header>
+ <main id="stage">
+  <button class="nav" id="prev" aria-label="Página anterior"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button class="nav" id="next" aria-label="Página siguiente"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  <div id="zoom"><div id="sheet"></div></div>
+  <div class="zinfo" id="zinfo"></div>
+ <aside id="panel" aria-label="Índice, miniaturas y búsqueda">
+  <div class="tabs"><button data-t="toc" class="on">Índice</button><button data-t="th">Miniaturas</button><button data-t="bq">Buscar</button><button class="x" id="pX" aria-label="Cerrar">✕</button></div>
+  <div class="cont toc" id="c-toc"></div>
+  <div class="cont th" id="c-th" hidden></div>
+  <div class="cont" id="c-bq" hidden><input id="q" type="search" placeholder="Buscar en el libro…" aria-label="Buscar en el libro"><div id="res"></div></div>
+  <div class="acerca" id="acerca"></div>
+ </aside>
+ </main>
+ <footer>
+  <input type="range" id="scrub" min="1" value="1" aria-label="Ir a la página">
+  <div class="bar">
+   <div class="grp">
+    <button class="ib" id="bIdx" aria-label="Índice y miniaturas" title="Índice, miniaturas y búsqueda"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+    <button class="ib d-only" id="bThumbs" aria-label="Miniaturas" title="Miniaturas"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg></button>
+    <button class="ib d-only" id="bSearch" aria-label="Buscar en el libro" title="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></button>
+   </div>
+   <div class="grp">
+    <button class="ib d-only" id="bFirst" aria-label="Primera página" title="Primera página"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 6l-6 6 6 6"/></svg></button>
+    <button class="ib m-only" id="bPrev2" aria-label="Página anterior"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <label class="pin">pág. <input id="pgIn" type="number" min="1" inputmode="numeric" aria-label="Número de página"> <span id="pgTot"></span></label>
+    <button class="ib m-only" id="bNext2" aria-label="Página siguiente"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="ib d-only" id="bLast" aria-label="Última página" title="Última página"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 6l6 6-6 6"/></svg></button>
+   </div>
+   <div class="grp">
+    <span class="credito d-only" id="credito"></span>
+    <button class="ib" id="bZout" aria-label="Alejar" title="Alejar (−)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/></svg></button>
+    <button class="ib" id="bZin" aria-label="Acercar" title="Acercar (+)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/></svg></button>
+    <button class="ib d-only" id="bSnd" aria-label="Sonido de página" title="Sonido de página"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button>
+    <button class="ib d-only" id="bShare" aria-label="Compartir" title="Compartir enlace"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg></button>
+    <a class="ib d-only" id="bDown" aria-label="Descargar PDF" title="Descargar PDF" download hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></a>
+    <button class="ib d-only" id="bFs" aria-label="Pantalla completa" title="Pantalla completa (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="ib m-only" id="bMore" aria-label="Más opciones"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
+   </div>
+  </div>
+ </footer>
+ <div id="mas" role="menu">
+  <button id="mFs"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Pantalla completa</button>
+  <button id="mSnd"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 9a4 4 0 010 6"/></svg><span>Sonido: sí</span></button>
+  <button id="mShare"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg>Compartir enlace</button>
+  <a id="mDown" download hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Descargar PDF</a>
+ </div>
+ <div class="toast" id="toast"></div>
+</div>
+<script src="vendor/page-flip.browser.js"></script>
+<script>
+"use strict";
+const L = {"titulo": "Práctica Ciberseguridad: Ananke", "autor": "Johan Tapia, PhD", "n": 9, "ratio": 0.77273, "paginas": [{"t": "Práctica de Ciberseguridad — Máquina “Ananke” Técnico en Ciberseguridad — INFOTEP Guía elaborada por: Johan Tapia, PhD Máquina virtual original (“Ananke”): cortesía de iHackLabs — este documento es una guía de práctica construida sobre esa máquina; iHackLabs no participó en la redacción de este material y no se le debe atribuir contenido de este documento. Esta es una práctica reconocida del Técnico en Ciberseguridad de INFOTEP. Aviso legal y ético ⚠️ Todo lo que harás aquí se ejecuta exclusivamente dentro de tu propia red virtual (NAT) de laboratorio, en una máquina diseñada a propósito para ser vulnerable. Hacer esto mismo contra un sistema real sin autorización escrita es un delito en la República Dominicana (Ley 53-07 sobre Crímenes y Delitos de Alta Tecnología) y en prácticamente cualquier país. Las técnicas que aprendes aquí son para defender mejor los sistemas que algún día vas a administrar, no para atacar a terceros. La historia 🎬 Tu equipo de Pentesting Junior de INFOTEP terminó con éxito la auditoría de “Mensa”. El cliente quedó tan satisfecho que les asignó un segundo servidor: “Ananke”, nombrada así por la diosa griega de la necesidad y el destino ineludible — un nombre que resultará bastante apropiado. El cliente te advierte: “Este servidor corre una aplicación Java antigua sobre Apache Tomcat. Sabemos que tiene años sin actualizarse, pero el proveedor insiste en que ‘nadie puede entrar sin contraseña’. Demuéstranos si eso es cierto.” Tu misión: reconocer el servicio, identificar la vulnerabilidad de la versión expuesta, y comprobar si realmente “nadie puede entrar sin contraseña”. Sistema de puntos y medallas 🏅 Paso Tarea Puntos 1 Reconocimiento de puertos y servicios 15 2 Identificar la versión de Tomcat y la CVE asociada (Ghostcat) 20", "l": []}, {"t": "Paso Tarea Puntos 3 Entender por qué el escaneo no basta para confirmar explotación 15 4 Ataque de diccionario contra SSH y obtención de acceso 35 5 Captura de la bandera (secret.txt) 15 Total 100 pts 70+ pts: 🥉 Analista de Reconocimiento 85+ pts: 🥈 Cazador de Vulnerabilidades 100 pts: 🥇 Especialista en Hardening de Servicios 🏆 Fundamentos: lo que necesitas saber antes de empezar 📚 Si ya hiciste la práctica de “Mensa”, conoces hash, red NAT, DHCP y ataque de diccionario. Aquí van los conceptos nuevos de esta práctica. ¿Qué es un puerto? Una computadora conectada a una red no tiene “una sola puerta” — tiene 65,535 puertos numerados, cada uno asociado (opcionalmente) a un servicio distinto corriendo ahí (el 22 suele ser SSH, el 80 HTTP, etc.). Un puerto “abierto” significa que hay un programa escuchando ahí, listo para recibir conexiones. ¿Qué es nmap? La herramienta más usada para escanear puertos: le pregunta a un host, puerto por puerto, si hay algo escuchando, y con la opción -sV además intenta identificar qué programa y versión es. ¿Qué es AJP? Apache Jserv Protocol: un protocolo binario (no es HTTP normal) que usa Apache Tomcat para comunicarse con un servidor web “de enfrente” (como Apache HTTPD), normalmente en una red interna de confianza — nunca pensado para ser accesible directamente desde fuera. ¿Qué es una CVE? Common Vulnerabilities and Exposures: un identificador único y público para una vulnerabilidad de software conocida (ej. CVE-2020-1938). Cualquiera puede buscar una CVE y encontrar detalles técnicos, el software afectado, y a veces hasta código de prueba (PoC) ya publicado. ¿Qué es un exploit / PoC? Un PoC (Proof of Concept, prueba de concepto) es código que demuestra que una vulnerabilidad es real y explotable. Un exploit es una herramienta ya lista para aprovecharla de forma práctica (como un módulo de Metasploit). ¿Qué es Metasploit? Un framework (conjunto de herramientas) muy usado en pentesting que trae cientos de módulos ya programados para probar vulnerabilidades conocidas, sin que tengas que escribir el código del exploit tú mismo.", "l": []}, {"t": "Antes de empezar: ¿qué es la red NAT y por qué la usamos? 🌐 (Si ya hiciste la práctica de “Mensa”, puedes saltar esta sección — es la misma configuración de red.) VMware (y VirtualBox) te deja elegir cómo se conecta una máquina virtual a la red:  Bridged (puente): la VM se conecta directamente a tu red física, como si fuera otra PC más en tu router. Requiere que tu red lo permita y puede exponer la VM vulnerable a otros equipos de tu casa/oficina — riesgoso para una práctica de hacking.  Host-only (solo anfitrión): la VM solo puede hablar con tu PC. Es segura, pero no te deja simular un escenario “de red” realista entre dos máquinas atacante/víctima.  NAT (la que usamos): VMware crea una red privada propia (normalmente 192.168.155.0/24, sobre el adaptador virtual VMnet8). Tu PC y todas tus VMs viven ahí, aislados de tu red real, pero pudiendo hablar entre sí — exactamente lo que necesita un laboratorio de pentesting. ¿Por qué NAT aquí? Porque no necesita privilegios de administrador de Windows para configurarse, aísla el tráfico de ataque de tu red doméstica/institucional, y dos VMs en la misma NAT (tu Kali/atacante y Ananke/víctima) se ven perfectamente entre sí. Dato técnico: igual que con Mensa, Ananke traía originalmente una IP fija. Para que funcionara en tu red NAT sin que tuvieras que tocar nada de tu Windows, se editó dentro del disco de la VM, sin encenderla, el archivo de red para que pida IP por DHCP (asignación automática). Así, al encender la VM, VMware le entrega automáticamente una IP del rango 192.168.155.0/24, la misma red que tu máquina atacante. Paso 1 — Reconocimiento de puertos y servicios (15 pts) Qué haces Desde tu máquina Kali (o la terminal de tu PC si tienes nmap), escaneas los puertos de Ananke para ver qué servicios expone: nmap -sV -p21,22,80,443,3306,8009,8080,8443 192.168.155.147 Resultado real obtenido PORT STATE SERVICE VERSION 21/tcp closed ftp 22/tcp open ssh OpenSSH 6.7p1 Ubuntu 5ubuntu1 (Ubuntu Linux; protocol 2.0) 80/tcp closed http 443/tcp closed https 3306/tcp closed mysql 8009/tcp open ajp13 Apache Jserv (Protocol v1.3) 8080/tcp closed http-proxy 8443/tcp closed https-alt", "l": []}, {"t": "Definición Escaneo de puertos es el proceso de enviar paquetes a un rango de puertos de un host para determinar cuáles están abiertos (aceptando conexiones), cerrados (rechazándolas activamente) o filtrados (sin respuesta, normalmente por un firewall). nmap -sV añade detección de versión: una vez encuentra un puerto abierto, envía sondas específicas del protocolo para identificar qué software y versión exacta está corriendo. ¿Por qué funciona? Cada servicio de red “se presenta” de alguna forma al conectarse (un banner, una respuesta a un comando específico, un formato de paquete reconocible). nmap tiene una base de datos de miles de estas firmas y las compara con lo que responde el objetivo. Esto te permite, sin tener credenciales ni acceso previo, saber exactamente qué atacar. Ejemplo real de este paso Aquí descubrimos algo importante: no hay ningún puerto web normal abierto (80, 443, 8080, 8443 están todos cerrados). El único “camino de entrada” visible además de SSH es el puerto 8009, identificado como AJP (Apache Jserv Protocol) versión 1.3. Este es un protocolo binario que Apache Tomcat usa normalmente para comunicarse con un proxy reverso (como Apache HTTPD) — nunca debería estar expuesto directamente a una red no confiable, y aquí lo está. Ese es el primer hallazgo de seguridad de la práctica: una mala configuración de red expone un protocolo interno. 💡Pista (−3 pts si la usas): si el escaneo tarda mucho, limita los puertos a los indicados arriba en vez de escanear los 65,535. Paso 2 — Identificar la versión de Tomcat y la CVE (Ghostcat) (20 pts) Qué haces El protocolo AJP en sí no te dice la versión de Tomcat directamente desde nmap. Para profundizar, usamos el módulo de Metasploit diseñado específicamente para esta vulnerabilidad: msfconsole use auxiliary/admin/http/tomcat_ghostcat set RHOSTS 192.168.155.147 set RPORT 8009 set VERBOSE true run Resultado real obtenido El módulo reveló, dentro de la página de error HTML devuelta por el propio Tomcat, el siguiente dato: Apache Tomcat/7.0.56 (Ubuntu)", "l": []}, {"t": "Definición CVE-2020-1938, apodada “Ghostcat”, es una vulnerabilidad del conector AJP de Apache Tomcat (versiones anteriores a 7.0.100, 8.5.51, 9.0.31). El conector AJP, por diseño, confía en que quien le habla es un proxy reverso de confianza y permite atributos especiales como javax.servlet.include.request_uri, que fuerzan a Tomcat a incluir (leer) cualquier archivo del sistema de archivos del servidor dentro de la respuesta — incluyendo archivos de configuración con contraseñas, código fuente de la aplicación, etc. En ciertas configuraciones, incluso permite subir y ejecutar un archivo JSP malicioso (ejecución remota de código). ¿Por qué funciona? El protocolo AJP fue diseñado asumiendo que solo un proxy de confianza (como Apache HTTPD en la misma red interna) hablaría ese protocolo con Tomcat. Nunca se pensó en validación de quién se conecta, porque “se asumía” que el puerto 8009 jamás estaría expuesto a Internet o a una red no confiable. El problema real nunca fue solo “un bug de código”: fue una mala práctica de despliegue que expuso un protocolo interno de confianza implícita. Ejemplo real de este paso (y una lección honesta) Al intentar leer archivos reales con el módulo (WEB-INF/web.xml, rutas con ../../), en este laboratorio específico el ataque no se completó con éxito — la respuesta de Tomcat siempre cayó al comportamiento por defecto en vez de revelar el archivo pedido. Esto no significa que la versión no sea vulnerable en teoría (7.0.56 está dentro del rango de CVE-2020-1938); significa que el empaquetado de Tomcat de esta distribución específica (Debian/Ubuntu) puede tener diferencias de configuración que dificultan la explotación exacta del PoC estándar. Esta es una lección de seguridad real y valiosa por sí misma: detectar una versión vulnerable por su número no garantiza que un exploit público funcione tal cual contra cada instalación — los empaquetadores de distribuciones Linux a veces aplican parches o cambian configuraciones por defecto sin cambiar el número de versión visible. Un analista de seguridad profesional documenta el hallazgo (el puerto AJP expuesto y la versión vulnerable) como un riesgo real que debe corregirse, incluso si no logra una explotación completa en el tiempo disponible. 💡Pista (−5 pts si la usas): investiga por tu cuenta variantes del PoC de Ghostcat (hay varias implementaciones públicas) y compara resultados — es exactamente lo que haría un analista real. 🎯Reto opcional (no es necesario para completar la práctica): si logras una lectura de archivo exitosa contra esta instancia de Ananke, repórtalo — sería un hallazgo interesante para el banco de casos del curso.", "l": []}, {"t": "Paso 3 — Por qué el escaneo no basta (15 pts) Qué haces Reflexiona (y documenta en tu informe) la diferencia entre: - Detectar una vulnerabilidad potencial (versión de software en rango vulnerable). - Confirmar la explotación (realmente lograr leer un archivo, ejecutar código, o entrar al sistema). Definición En seguridad ofensiva esto se llama la diferencia entre vulnerability scanning (escaneo de vulnerabilidades, basado en versiones/firmas) y penetration testing (prueba de penetración, que intenta confirmar el impacto real explotando la falla). Una herramienta como Nessus o OpenVAS te dirá “posiblemente vulnerable” basándose solo en el número de versión — un pentester tiene que confirmarlo. ¿Por qué importa? Un reporte de seguridad que dice “la versión X es vulnerable a CVE-Y” sin confirmación práctica genera dos problemas: falsos positivos (el cliente gasta tiempo arreglando algo que en su configuración específica no era explotable) y, peor, falsa sensación de seguridad si el escaneo no detecta una variante de la falla que sí funciona. Por eso el reporte profesional distingue claramente “hallazgo por versión” de “explotación confirmada”. Ejemplo real de este paso En nuestro caso: el hallazgo de versión (Tomcat 7.0.56, AJP expuesto) es 100% real y reportable como riesgo — ese puerto AJP nunca debió estar abierto a la red. La explotación de lectura de archivos no se confirmó en este intento. Un informe honesto reporta ambas cosas por separado, no mezcla “vulnerable en teoría” con “comprometido en la práctica”. Paso 4 — Ataque de diccionario contra SSH (35 pts) Qué haces Con el servicio web bloqueado, el otro servicio expuesto es SSH (puerto 22). En vez de adivinar contraseñas a mano, usamos una herramienta de ataque de diccionario: hydra -l root -P lista_contraseñas.txt ssh://192.168.155.147 (tu docente te dará o te ayudará a construir lista_contraseñas.txt — una lista corta de contraseñas candidatas, no hace falta probar millones). Resultado real obtenido [22][ssh] host: 192.168.155.147 login: root password: Geronimo", "l": []}, {"t": "Definición Un ataque de diccionario (dictionary attack) prueba sistemáticamente una lista de contraseñas candidatas (en vez de todas las combinaciones posibles, como en fuerza bruta pura) contra un servicio de autenticación, hasta encontrar una que funcione. Hydra es una herramienta estándar de pentesting que automatiza esto contra decenas de protocolos (SSH, FTP, HTTP, RDP, etc.). ¿Por qué funciona? Funciona porque las personas (y a veces los administradores de sistemas) reutilizan contraseñas predecibles: nombres propios, palabras de diccionario, referencias culturales. Aquí la contraseña es “Geronimo” — un guiño directo al nombre Apache (el famoso líder apache histórico, y también el software “Apache Tomcat” que corre en este servidor). Es exactamente el tipo de contraseña “con sentido para alguien” pero débil frente a un diccionario bien dirigido. Ejemplo real de este paso Verificamos el acceso manualmente: ssh root@192.168.155.147 # contraseña: Geronimo root@Ananke:~# whoami root Acceso root completo, sin necesitar ninguna escalada de privilegios adicional — la cuenta comprometida ya era la de administrador del sistema. Esto es un hallazgo crítico: la cuenta más poderosa del servidor tenía una contraseña adivinable por diccionario. 💡Pista (−5 pts si la usas): la contraseña tiene relación directa con el nombre del software que corre en el servidor (Apache Tomcat). Piensa en personajes históricos llamados igual que ese software. 💡Pista (−10 pts si la usas): el usuario correcto para probar primero es root. Paso 5 — Captura de la bandera (15 pts) Qué haces Una vez dentro por SSH, buscas el archivo de confirmación que prueba que completaste la práctica: cat /root/secret.txt Resultado real obtenido Well Done!! 276b6c4692e78d4799c12ada515bc3e4!!", "l": []}, {"t": "Definición En retos de ciberseguridad (CTF — Capture The Flag), la bandera (flag) es una cadena única que demuestra que lograste completar el objetivo del ejercicio — en este caso, llegar hasta la cuenta de mayor privilegio del sistema. ¿Por qué importa? La bandera no es “el premio” en sí — es la prueba verificable de que el camino completo (reconocimiento → identificación de riesgo → explotación de la debilidad real → acceso) funcionó de principio a fin. En una auditoría real, el equivalente es el reporte firmado con evidencia reproducible (capturas, comandos, timestamps) que el cliente puede verificar. Entrega 📋 Tu informe final debe incluir: 1. Captura o transcripción del escaneo nmap del Paso 1. 2. La CVE identificada (CVE-2020-1938 / Ghostcat) con una explicación en tus propias palabras de qué es y por qué el AJP expuesto es peligroso. 3. Una nota honesta de si lograste o no explotar Ghostcat, y qué intentaste. 4. El comando de Hydra usado y la contraseña encontrada. 5. La captura de pantalla del acceso SSH exitoso y el contenido de secret.txt. 6. Recomendación de remediación: ¿qué le dirías al cliente que corrija? (pista: cerrar el puerto AJP a la red externa, actualizar Tomcat, forzar contraseñas robustas, deshabilitar login root por SSH). ¡Buena suerte, Analista Junior! 🔐 Glosario 📖 Término Significado sencillo Puerto Número (0-65,535) que identifica un servicio específico corriendo en un host (ej. 22 = SSH). Servicio Programa que queda “escuchando” en un puerto, listo para responder conexiones (ej. OpenSSH en el puerto 22). nmap Herramienta estándar para escanear puertos e identificar servicios/versiones. AJP Apache Jserv Protocol: protocolo binario que usa Tomcat para hablar con un proxy de confianza — no debería exponerse a redes no", "l": []}, {"t": "Término Significado sencillo confiables. Tomcat Servidor de aplicaciones Java, muy usado para correr sitios/apps escritos en ese lenguaje. CVE Identificador público único de una vulnerabilidad conocida de software (ej. CVE-2020-1938). Ghostcat Apodo popular de la vulnerabilidad CVE-2020-1938 en el conector AJP de Tomcat. PoC (Proof of Concept) Código que demuestra que una vulnerabilidad es real y explotable, sin ser necesariamente una herramienta pulida. Exploit Herramienta o código ya listo para aprovechar una vulnerabilidad de forma práctica. Metasploit Framework de pentesting con cientos de módulos de explotación ya programados. Falso positivo Cuando una herramienta reporta un riesgo que, al intentar confirmarlo, resulta no ser explotable en ese caso específico. SSH Protocolo para conectarse de forma remota y segura (cifrada) a la terminal de otro equipo. Hydra Herramienta que automatiza ataques de diccionario contra logins de muchos protocolos (SSH, FTP, HTTP, etc.). MD5 Un tipo de hash más rápido y, hoy en día, más débil que SHA-512 — más fácil de crackear por fuerza bruta. Root La cuenta con privilegios absolutos en un sistema Linux — el equivalente al “Administrador” de Windows. Flag (bandera) Cadena única que prueba, en un reto de ciberseguridad (CTF), que lograste completar el objetivo. Hardening Proceso de endurecer/asegurar la configuración de un sistema para reducir su superficie de ataque.", "l": []}], "toc": [[1, "Práctica de Ciberseguridad — Máquina “Ananke”", 1], [2, "Técnico en Ciberseguridad — INFOTEP", 1], [3, "⚠️ Aviso legal y ético", 1], [2, "🎬 La historia", 1], [2, "🏅 Sistema de puntos y medallas", 1], [2, "📚 Fundamentos: lo que necesitas saber antes de empezar", 2], [2, "🌐 Antes de empezar: ¿qué es la red NAT y por qué la usamos?", 3], [2, "Paso 1 — Reconocimiento de puertos y servicios (15 pts)", 3], [3, "Qué haces", 3], [3, "Resultado real obtenido", 3], [3, "Definición", 4], [3, "¿Por qué funciona?", 4], [3, "Ejemplo real de este paso", 4], [2, "Paso 2 — Identificar la versión de Tomcat y la CVE (Ghostcat) (20 pts)", 4], [3, "Qué haces", 4], [3, "Resultado real obtenido", 4], [3, "Definición", 5], [3, "¿Por qué funciona?", 5], [3, "Ejemplo real de este paso (y una lección honesta)", 5], [2, "Paso 3 — Por qué el escaneo no basta (15 pts)", 6], [3, "Qué haces", 6], [3, "Definición", 6], [3, "¿Por qué importa?", 6], [3, "Ejemplo real de este paso", 6], [2, "Paso 4 — Ataque de diccionario contra SSH (35 pts)", 6], [3, "Qué haces", 6], [3, "Resultado real obtenido", 6], [3, "Definición", 7], [3, "¿Por qué funciona?", 7], [3, "Ejemplo real de este paso", 7], [2, "Paso 5 — Captura de la bandera (15 pts)", 7], [3, "Qué haces", 7], [3, "Resultado real obtenido", 7], [3, "Definición", 8], [3, "¿Por qué importa?", 8], [2, "📋 Entrega", 8], [2, "📖 Glosario", 8]], "logo": "logo.png", "pdf": "libro.pdf", "color": "#0b1a4a", "acento": "#E8B010", "cta": null};
+const $ = (s) => document.querySelector(s);
+const pad = (i) => String(i).padStart(3, "0");
+const N = L.n, ratio = L.ratio;
+const stage = $("#stage"), zoomEl = $("#zoom"), sheet = $("#sheet");
+document.documentElement.style.setProperty("--bg", L.color);
+document.documentElement.style.setProperty("--ac", L.acento);
+$("#tit").textContent = L.titulo;
+$("#credito").textContent = "Desarrollado por " + L.autor;
+$("#acerca").textContent = L.titulo + " · Desarrollado por " + L.autor;
+if (L.logo) { const g = $("#logo"); g.src = L.logo; g.hidden = false; }
+if (L.cta) { const c = $("#cta"); c.textContent = L.cta.texto; c.href = L.cta.url; c.hidden = false; }
+if (L.pdf) { for (const id of ["#bDown", "#mDown"]) { const d = $(id); d.href = L.pdf; d.hidden = false; } }
+$("#scrub").max = N; $("#pgIn").max = N; $("#pgTot").textContent = "de " + N;
+
+let pf = null, two = true, pw = 0, ph = 0, idx = 0, zoomOn = false, soundOn = true, ac = null;
+try { if (localStorage.getItem("fb_snd") === "0") soundOn = false; } catch (e) {}
+
+/* ---------- utilidades ---------- */
+function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("on"), 1800); }
+const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+function visibles(i) { // índices (0-based) de las páginas a la vista cuando la "izquierda" es i
+  if (!two) return [i];
+  if (i === 0) return [0];
+  return i + 1 < N ? [i, i + 1] : [i];
+}
+function izq(i) { i = Math.max(0, Math.min(N - 1, i)); return !two ? i : (i === 0 ? 0 : (i % 2 === 1 ? i : i - 1)); }
+function linksHtml(pag, parent) {
+  for (const e of L.paginas[pag].l) {
+    const a = document.createElement("a");
+    a.className = "lk";
+    a.style.cssText = `left:${e.x}%;top:${e.y}%;width:${e.w}%;height:${e.h}%`;
+    if (e.u) { a.href = e.u; a.target = "_blank"; a.rel = "noopener"; a.title = e.u; }
+    else { a.href = "#p=" + e.p; a.title = "Ir a la página " + e.p; a.addEventListener("click", (ev) => { ev.preventDefault(); go(e.p - 1); }); }
+    parent.appendChild(a);
+  }
+}
+
+/* ---------- sonido (sintetizado, sin archivos) ---------- */
+function snd() {
+  if (!soundOn) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+    const sr = ac.sampleRate, len = Math.floor(sr * 0.32), buf = ac.createBuffer(1, len, sr), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) { const t = i / len; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 2.4) * (t < 0.04 ? t / 0.04 : 1); }
+    const s = ac.createBufferSource(); s.buffer = buf;
+    const f = ac.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 2200; f.Q.value = 0.6;
+    const g = ac.createGain(); g.gain.value = 0.35;
+    s.connect(f); f.connect(g); g.connect(ac.destination); s.start();
+  } catch (e) {}
+}
+function setSnd(v) {
+  soundOn = v; try { localStorage.setItem("fb_snd", v ? "1" : "0"); } catch (e) {}
+  $("#bSnd").classList.toggle("act", v); $("#mSnd span").textContent = "Sonido: " + (v ? "sí" : "no");
+}
+
+/* ---------- libro (StPageFlip) ---------- */
+function medir() {
+  const r = stage.getBoundingClientRect();
+  const aw = r.width - (r.width > 700 ? 120 : 16), ah = r.height - 16; // los lados dejan sitio a las flechas
+  two = aw >= ah * 1.05 && r.width >= 640;
+  let h = two ? Math.min(ah, aw / 2 / ratio) : Math.min(ah, aw / ratio);
+  ph = Math.floor(h); pw = Math.floor(h * ratio);
+}
+function build(start) {
+  if (pf) { try { pf.destroy(); } catch (e) {} pf = null; }
+  medir();
+  const el = document.createElement("div"); el.className = "book";
+  el.style.width = (two ? 2 * pw : pw) + "px"; el.style.height = ph + "px";
+  stage.insertBefore(el, stage.firstChild);
+  const pages = [];
+  for (let i = 0; i < N; i++) {
+    const d = document.createElement("div"); d.className = "page";
+    d.dataset.density = (i === 0 || i === N - 1) ? "hard" : "soft";
+    const im = document.createElement("img"); im.src = "p/" + pad(i + 1) + ".webp"; im.alt = "Página " + (i + 1); im.draggable = false;
+    d.appendChild(im); linksHtml(i, d); pages.push(d);
+  }
+  pf = new St.PageFlip(el, { width: pw, height: ph, size: "fixed", showCover: true, usePortrait: true, autoSize: false,
+    maxShadowOpacity: 0.45, flippingTime: 750, mobileScrollSupport: false, disableFlipByClick: true, clickEventForward: true,
+    swipeDistance: 25, startPage: izq(start) });
+  pf.loadFromHTML(pages);
+  pf.on("flip", (e) => { idx = e.data; actualizar(); });
+  pf.on("changeState", (e) => { if (e.data === "flipping") snd(); });
+  idx = pf.getCurrentPageIndex();
+  el.addEventListener("dblclick", (ev) => { if (!ev.target.closest("a")) abrirZoom(ev.clientX, ev.clientY); });
+  actualizar();
+}
+function actualizar() {
+  const v = visibles(idx), a = v[0] + 1, b = v[v.length - 1] + 1;
+  $("#pgInd").textContent = (a === b ? "pág. " + a : "págs. " + a + "–" + b) + " de " + N;
+  $("#pgIn").value = a; $("#scrub").value = a;
+  $("#prev").disabled = idx <= 0; $("#next").disabled = v[v.length - 1] >= N - 1;
+  const el = stage.querySelector(".book");
+  if (el && !zoomOn) { // centrar la portada y la contraportada cuando están solas
+    let tx = 0;
+    if (two && idx === 0) tx = -25; else if (two && N % 2 === 0 && v[0] === N - 1) tx = 25;
+    el.style.transform = tx ? `translateX(${tx}%)` : "";
+  }
+  document.querySelectorAll(".th button,.toc a").forEach((e) => e.classList.toggle("cur", v.includes(+e.dataset.p - 1)));
+  try { history.replaceState(null, "", "#p=" + a); } catch (e) {}
+}
+function go(i, anim) {
+  i = izq(i);
+  if (zoomOn) { idx = i; try { pf.turnToPage(i); } catch (e) {} snd(); actualizar(); armarHoja(true); return; }
+  if (anim === false || Math.abs(i - idx) > 6) { pf.turnToPage(i); idx = i; actualizar(); snd(); }
+  else pf.flip(i);
+}
+function sig() { const v = visibles(idx); const n = v[v.length - 1] + 1; if (n < N) go(n); }
+function ant() { if (idx <= 0) return; go(two ? (idx <= 2 ? 0 : idx - 2) : idx - 1); }
+
+/* ---------- zoom con arrastre, rueda y pellizco (usa las páginas en alta resolución) ---------- */
+let S = { s: 1, x: 0, y: 0, w: 0, h: 0 };
+const zinfo = $("#zinfo");
+function armarHoja(conservar) {
+  const v = visibles(idx), r = stage.getBoundingClientRect();
+  const aw = r.width - 16, ah = r.height - 16;
+  const k = v.length;
+  const h = Math.min(ah, aw / (k * ratio));
+  S.w = Math.floor(h * ratio * k); S.h = Math.floor(h);
+  sheet.style.width = S.w + "px"; sheet.style.height = S.h + "px"; sheet.innerHTML = "";
+  v.forEach((p) => {
+    const d = document.createElement("div"); d.className = "pp"; d.style.width = (S.w / k) + "px"; d.style.height = S.h + "px";
+    const im = document.createElement("img"); im.src = "p/" + pad(p + 1) + ".webp"; im.alt = "Página " + (p + 1);
+    const hd = new Image(); hd.onload = () => { if (im.isConnected) im.src = hd.src; }; hd.src = "hd/" + pad(p + 1) + ".webp";
+    d.appendChild(im); linksHtml(p, d); sheet.appendChild(d);
+  });
+  if (!conservar) S.s = 1;
+  colocar(r.width / 2, r.height / 2, null);
+}
+function limitar() {
+  const r = stage.getBoundingClientRect(), W = S.w * S.s, H = S.h * S.s;
+  S.x = W <= r.width ? (r.width - W) / 2 : Math.min(0, Math.max(r.width - W, S.x));
+  S.y = H <= r.height ? (r.height - H) / 2 : Math.min(0, Math.max(r.height - H, S.y));
+}
+function pintar() {
+  limitar();
+  sheet.style.transform = `translate(${S.x}px,${S.y}px) scale(${S.s})`;
+  zinfo.textContent = Math.round(S.s * 100) + " %";
+}
+function colocar(cx, cy, previo) { // mantiene fijo el punto (cx,cy) al cambiar de escala
+  if (previo) { S.x = cx - (cx - S.x) * (S.s / previo); S.y = cy - (cy - S.y) * (S.s / previo); }
+  else { S.x = (stage.clientWidth - S.w * S.s) / 2; S.y = (stage.clientHeight - S.h * S.s) / 2; }
+  pintar();
+}
+function zoomA(ns, cx, cy) {
+  ns = Math.max(1, Math.min(5, ns)); const p = S.s; S.s = ns; colocar(cx, cy, p);
+  if (ns <= 1.001) cerrarZoom();
+}
+function abrirZoom(cx, cy) {
+  if (zoomOn) return;
+  zoomOn = true; const r = stage.getBoundingClientRect();
+  armarHoja(false); zoomEl.classList.add("on"); zinfo.classList.add("on");
+  stage.querySelector(".book").style.visibility = "hidden";
+  const ts = 2.2; if (cx != null) zoomA(ts, cx - r.left, cy - r.top); else zoomA(ts, r.width / 2, r.height / 2);
+  $("#bZin").classList.add("act"); $("#app").classList.add("zo");
+}
+function cerrarZoom() {
+  if (!zoomOn) return; zoomOn = false;
+  zoomEl.classList.remove("on"); zinfo.classList.remove("on"); sheet.innerHTML = "";
+  const b = stage.querySelector(".book"); if (b) b.style.visibility = ""; $("#bZin").classList.remove("act"); $("#app").classList.remove("zo");
+  actualizar();
+}
+const ptr = new Map(); let pin0 = null, mov = 0, dx0 = 0, tIni = 0;
+zoomEl.addEventListener("pointerdown", (e) => {
+  ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); mov = 0; dx0 = e.clientX; tIni = Date.now();
+  if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pin0 = { d: Math.hypot(a.x - b.x, a.y - b.y), s: S.s }; }
+  zoomEl.classList.add("drag");
+});
+zoomEl.addEventListener("pointermove", (e) => {
+  const p = ptr.get(e.pointerId); if (!p) return;
+  const r = stage.getBoundingClientRect();
+  if (ptr.size === 2 && pin0) {
+    ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+    const prev = S.s; S.s = Math.max(1, Math.min(5, pin0.s * d / pin0.d));
+    colocar((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, prev); mov += 10; return;
+  }
+  const ddx = e.clientX - p.x, ddy = e.clientY - p.y; mov += Math.abs(ddx) + Math.abs(ddy);
+  if (mov > 6) { try { zoomEl.setPointerCapture(e.pointerId); } catch (_) {} }
+  p.x = e.clientX; p.y = e.clientY; S.x += ddx; S.y += ddy; pintar();
+});
+function soltar(e) {
+  if (!ptr.has(e.pointerId)) return;
+  const fin = e.clientX - dx0; ptr.delete(e.pointerId); pin0 = null; zoomEl.classList.remove("drag");
+  if (ptr.size === 0 && S.s <= 1.05 && Math.abs(fin) > 70 && Date.now() - tIni < 600) { fin < 0 ? sig() : ant(); } // deslizar para pasar
+  else if (ptr.size === 0 && S.s < 1.05) cerrarZoom();
+}
+zoomEl.addEventListener("pointerup", soltar); zoomEl.addEventListener("pointercancel", soltar);
+zoomEl.addEventListener("click", (e) => { if (mov > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
+zoomEl.addEventListener("dblclick", (e) => {
+  const r = stage.getBoundingClientRect(); if (e.target.closest("a")) return;
+  S.s > 1.2 ? (S.s = 1, cerrarZoom()) : zoomA(2.6, e.clientX - r.left, e.clientY - r.top);
+});
+zoomEl.addEventListener("wheel", (e) => {
+  e.preventDefault(); const r = stage.getBoundingClientRect();
+  zoomA(S.s * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+stage.addEventListener("wheel", (e) => { if (!zoomOn && e.ctrlKey) { e.preventDefault(); abrirZoom(e.clientX, e.clientY); } }, { passive: false });
+function zoomPaso(f) {
+  const r = stage.getBoundingClientRect();
+  if (!zoomOn) { if (f > 1) abrirZoom(null, null); return; }
+  zoomA(S.s * f, r.width / 2, r.height / 2);
+}
+
+/* ---------- panel: índice, miniaturas, búsqueda ---------- */
+function armarPanel() {
+  const toc = $("#c-toc");
+  if (!L.toc.length) toc.innerHTML = '<div class="vacio">Este libro no tiene índice. Usa las miniaturas o la búsqueda.</div>';
+  L.toc.forEach(([nv, t, p]) => {
+    const a = document.createElement("a"); a.dataset.p = p; a.className = "n" + Math.min(nv, 3);
+    a.innerHTML = "<span></span><span>" + p + "</span>"; a.firstChild.textContent = t;
+    a.addEventListener("click", () => { go(p - 1); if (matchMedia("(max-width:640px)").matches) panel(false); });
+    toc.appendChild(a);
+  });
+  const th = $("#c-th");
+  for (let i = 1; i <= N; i++) {
+    const b = document.createElement("button"); b.dataset.p = i; b.setAttribute("aria-label", "Ir a la página " + i);
+    b.innerHTML = '<img loading="lazy" alt=""><div>' + i + "</div>"; b.firstChild.src = "t/" + pad(i) + ".webp";
+    b.addEventListener("click", () => { go(i - 1); if (matchMedia("(max-width:640px)").matches) panel(false); });
+    th.appendChild(b);
+  }
+}
+const idxN = L.paginas.map((p) => norm(p.t));
+let qh = 0;
+$("#q").addEventListener("input", () => {
+  clearTimeout(qh); qh = setTimeout(() => {
+    const q = norm($("#q").value.trim()), out = $("#res"); out.innerHTML = "";
+    if (q.length < 2) return;
+    let c = 0;
+    for (let i = 0; i < N && c < 80; i++) {
+      const k = idxN[i].indexOf(q); if (k < 0) continue; c++;
+      const t = L.paginas[i].t, a = Math.max(0, k - 40), z = Math.min(t.length, k + q.length + 70);
+      const b = document.createElement("button"); b.className = "res";
+      const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      b.innerHTML = "<b>Pág. " + (i + 1) + "</b> · " + (a ? "…" : "") + esc(t.slice(a, k)) + "<mark>" + esc(t.slice(k, k + q.length)) + "</mark>" + esc(t.slice(k + q.length, z)) + (z < t.length ? "…" : "");
+      b.addEventListener("click", () => { go(i); if (matchMedia("(max-width:640px)").matches) panel(false); });
+      out.appendChild(b);
+    }
+    if (!c) out.innerHTML = '<div class="vacio">Sin resultados.</div>';
+  }, 200);
+});
+function tab(t) {
+  document.querySelectorAll(".tabs [data-t]").forEach((b) => b.classList.toggle("on", b.dataset.t === t));
+  for (const k of ["toc", "th", "bq"]) $("#c-" + k).hidden = k !== t;
+  if (t === "bq") $("#q").focus();
+  if (t === "th") { const c = document.querySelector(".th button.cur"); if (c) c.scrollIntoView({ block: "center" }); }
+}
+function panel(on, t) { $("#panel").classList.toggle("on", on); if (on && t) tab(t); if (on) mas(false); }
+function mas(on) { $("#mas").classList.toggle("on", on); }
+document.querySelectorAll(".tabs [data-t]").forEach((b) => b.addEventListener("click", () => tab(b.dataset.t)));
+$("#pX").onclick = () => panel(false);
+$("#bIdx").onclick = () => panel(!$("#panel").classList.contains("on"), L.toc.length ? "toc" : "th");
+$("#bThumbs").onclick = () => panel(true, "th");
+$("#bSearch").onclick = () => panel(true, "bq");
+
+/* ---------- barra de herramientas ---------- */
+$("#prev").onclick = $("#bPrev2").onclick = ant; $("#next").onclick = $("#bNext2").onclick = sig;
+$("#bFirst").onclick = () => go(0); $("#bLast").onclick = () => go(N - 1);
+$("#bZin").onclick = () => zoomPaso(1.5); $("#bZout").onclick = () => zoomPaso(1 / 1.5);
+$("#scrub").addEventListener("change", (e) => go(+e.target.value - 1));
+$("#pgIn").addEventListener("change", (e) => { const v = Math.max(1, Math.min(N, +e.target.value || 1)); go(v - 1); });
+$("#bSnd").onclick = $("#mSnd").onclick = () => setSnd(!soundOn);
+function compartir() {
+  const url = location.href.split("#")[0] + "#p=" + (visibles(idx)[0] + 1);
+  if (navigator.share) navigator.share({ title: L.titulo, url }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast("Enlace copiado"), () => toast(url));
+  else toast(url);
+  mas(false);
+}
+$("#bShare").onclick = $("#mShare").onclick = compartir;
+const fsEl = document.documentElement, fsOk = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen);
+function fs() {
+  if (!fsOk) { toast("Tu navegador no permite pantalla completa aquí"); return; }
+  if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl);
+  mas(false);
+}
+$("#bFs").onclick = $("#mFs").onclick = fs;
+if (!fsOk) { $("#bFs").hidden = true; $("#mFs").hidden = true; }
+$("#bMore").onclick = (e) => { e.stopPropagation(); mas(!$("#mas").classList.contains("on")); };
+document.addEventListener("click", (e) => { if (!e.target.closest("#mas")) mas(false); });
+document.addEventListener("keydown", (e) => {
+  if (e.target.matches("input")) { if (e.key === "Escape") e.target.blur(); return; }
+  const k = e.key;
+  if (k === "ArrowRight" || k === "PageDown") sig(); else if (k === "ArrowLeft" || k === "PageUp") ant();
+  else if (k === "Home") go(0); else if (k === "End") go(N - 1);
+  else if (k === "+" || k === "=") zoomPaso(1.5); else if (k === "-") zoomPaso(1 / 1.5);
+  else if (k === "Escape") { if ($("#panel").classList.contains("on")) panel(false); else if (zoomOn) cerrarZoom(); }
+  else if (k === "f" || k === "F") fs(); else if (k === "/") { e.preventDefault(); panel(true, "bq"); }
+});
+let rh = 0;
+window.addEventListener("resize", () => { clearTimeout(rh); rh = setTimeout(() => { const z = zoomOn; if (z) cerrarZoom(); build(idx); }, 180); });
+
+/* ---------- inicio ---------- */
+armarPanel(); setSnd(soundOn);
+const m = /#p=(\d+)/.exec(location.hash);
+build(m ? Math.max(0, Math.min(N - 1, +m[1] - 1)) : 0);
+window.addEventListener("hashchange", () => { const h = /#p=(\d+)/.exec(location.hash); if (h && +h[1] - 1 !== visibles(idx)[0]) go(+h[1] - 1); });
+window.__fb = { go, sig, ant, abrirZoom, cerrarZoom, get estado() { return { idx, two, zoomOn, s: S.s, pw, ph }; } };
+</script>
+</body>
+</html>
