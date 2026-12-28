@@ -21,6 +21,8 @@
   .barra button, .barra a { background:var(--panel); color:var(--texto); border:1px solid var(--borde); border-radius:6px; padding:5px 10px; font:inherit; cursor:pointer; text-decoration:none; }
   .barra button[aria-pressed="true"] { background:var(--acento); color:#1a1a1a; border-color:var(--acento); }
   .barra .fin { margin-left:auto; font-size:12px; }
+  #credito { font-size:12px; color:var(--suave); padding:2px 2px 8px; line-height:1.5; }
+  #credito a { color:var(--acento); }
   #aviso { text-align:center; padding:30px 16px; line-height:1.5; }
   [hidden] { display:none !important; }
 </style>
@@ -40,15 +42,16 @@
         <a id="abrir" target="_blank" rel="noopener">Abrir en ventana nueva</a>
         <span class="fin">Johan Tapia, PhD</span>
       </div>
+      <p id="credito" hidden></p>
     </div>
     <p id="aviso" hidden></p>
   </main>
 </div>
 <script>
 (function () {
-  var BASE = "https://johantube.167.88.36.13.sslip.io";
+  var BASE = "https://johantube.plataformajt.com";
   var h = new URLSearchParams(location.hash.replace(/^#/, ""));
-  var k = h.get("k"), v = h.get("v"), t = h.get("t");
+  var k = h.get("k"), v = h.get("v"), t = h.get("t"), c = h.get("c"), l = h.get("l"), src = h.get("s");
   var aviso = document.getElementById("aviso");
   function error(m) { aviso.textContent = m; aviso.hidden = false; }
   if (!k || !v || !/^[A-Za-z0-9_\/-]+$/.test(v)) {
@@ -63,6 +66,12 @@
     document.getElementById("caja").hidden = true;
     error("No pude cargar el video. Revisa tu conexión o pide un enlace nuevo a tu facilitador.");
   });
+  if (c) {
+    var cr = document.getElementById("credito");
+    cr.appendChild(document.createTextNode("Video de " + c + (l ? " · Licencia " + l : "") + ". Se muestra sin cambios y con atribución. "));
+    if (src && /^https:\/\/(www\.)?youtube\.com\//.test(src)) { var a = document.createElement("a"); a.href = src; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "Ver el video original"; cr.appendChild(a); }
+    cr.hidden = false;
+  }
   document.getElementById("abrir").href = location.href;
   document.getElementById("caja").hidden = false;
   document.querySelectorAll("[data-vel]").forEach(function (b) {
